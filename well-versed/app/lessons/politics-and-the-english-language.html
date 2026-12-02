@@ -1,0 +1,115 @@
+<style>
+:host { color-scheme: light dark; --ink: #1d1a16; --muted: #6e6557; --accent: #9c3b2f; --rule: #d9cdb6; --rule-soft: #e4dccb; --bg: #f4eee2; --soft: #ece3d2; --plate: #241f17; --mat: #efe7d7; --serif: 'Spectral', Georgia, "Times New Roman", serif; --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; --mono: "SF Mono", Menlo, Consolas, monospace; }
+@media (prefers-color-scheme: dark) { :host { --ink: #ecebe6; --muted: #9ca0a9; --accent: #d6775f; --rule: #272b33; --rule-soft: #1d2027; --bg: #0f1115; --soft: #161920; --plate: #1c1f26; --mat: #efe7d7; } }
+* { box-sizing: border-box; }
+.wvb { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--serif); -webkit-font-smoothing: antialiased; }
+.site-head { max-width: 1140px; margin: 0 auto; padding: 22px 28px 0; display: flex; justify-content: space-between; align-items: baseline; font-family: var(--sans); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.site-head .sh-nav{display:flex;gap:16px;flex-wrap:wrap}
+.site-head .sh-nav a:first-child{font-weight:600}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+.site-head a { color: var(--ink); text-decoration: none; border-bottom: 0.5px solid var(--accent); padding-bottom: 1px; }
+.folio { max-width: 960px; margin: 0 auto; padding: 64px 28px 88px; }
+.kicker { text-align: center; font-family: var(--sans); font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+h1 { font-family: var(--serif); font-size: 54px; font-weight: 500; line-height: 1.06; letter-spacing: -0.014em; text-align: center; margin: 0 0 14px; }
+.deck { font-style: italic; font-size: 19px; color: var(--muted); text-align: center; max-width: 600px; margin: 0 auto 24px; line-height: 1.45; }
+.rule { width: 64px; height: 0; border-top: 0.5px solid var(--rule); margin: 0 auto 36px; }
+.body p { font-size: 18px; line-height: 1.8; margin: 0 auto 18px; max-width: 700px; text-align: justify; hyphens: auto; }
+.body > :not(figure) { max-width: 700px; margin-left: auto; margin-right: auto; }
+.dingbat { text-align: center; color: var(--muted); letter-spacing: 0.8em; margin: 28px 0; font-size: 16px; }
+figure { margin: 32px auto; }
+figure.plate { max-width: 540px; }
+figure.plate.wide { max-width: 960px; }
+figure.plate.tall { max-width: 460px; }
+figure.plate.small { max-width: 290px; }
+figure.plate .frame { padding: 10px; background: var(--plate); }
+figure.plate img { display: block; width: 100%; height: auto; }
+figcaption { font-style: italic; font-size: 13.5px; color: var(--muted); text-align: center; margin: 12px 8px 0; line-height: 1.55; }
+.read { max-width: 700px; margin: 40px auto; padding: 28px 0; border-top: 0.5px solid var(--rule); border-bottom: 0.5px solid var(--rule); }
+.read-head { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--serif); font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--muted); margin: 0 0 22px; }
+.read-head .who { font-style: italic; letter-spacing: 0.04em; text-transform: none; font-size: 13px; }
+.read-body { font-family: var(--serif); font-size: 18px; line-height: 1.7; color: var(--ink); padding: 0 24px; }
+.read-body p { margin: 0 0 16px; }
+.read-body p:last-child { margin: 0; }
+.read-gap { text-align: center; color: var(--muted); letter-spacing: 0.4em; }
+.read-source { font-style: italic; font-size: 12.5px; color: var(--muted); text-align: right; margin: 14px 4px 0 0; }
+.gloss { font: inherit; background: none; border: 0; padding: 0; margin: 0; color: inherit; cursor: help; display: inline; position: relative; text-decoration: underline dotted var(--muted); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.gloss:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.gloss-body { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% + 12px); width: 280px; max-width: calc(100vw - 44px); background: var(--bg); color: var(--ink); border: 1px solid var(--muted); border-radius: 3px; padding: 12px 14px; font-family: var(--serif); font-size: 13.5px; line-height: 1.55; text-align: left; font-style: normal; font-weight: 400; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 80ms ease; z-index: 10; }
+.gloss-body::before { content: ""; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px; background: var(--bg); border-right: 1px solid var(--muted); border-bottom: 1px solid var(--muted); transform: translateX(-50%) rotate(45deg); }
+.gloss[data-open="true"] > .gloss-body, .gloss:hover > .gloss-body { opacity: 1; visibility: visible; pointer-events: auto; }
+.gloss[data-flip="true"] > .gloss-body { bottom: auto; top: calc(100% + 12px); }
+.gloss[data-flip="true"] > .gloss-body::before { bottom: auto; top: -6px; border-right: 0; border-bottom: 0; border-left: 1px solid var(--muted); border-top: 1px solid var(--muted); }
+.gloss-kind { display: block; font-family: var(--sans); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+@media print { .gloss { text-decoration: none; cursor: auto } .gloss > .gloss-body { display: none } }
+.compare { width: 100%; max-width: 700px; margin: 34px auto 8px; border-collapse: collapse; border-top: 0.5px solid var(--rule); border-bottom: 0.5px solid var(--rule); }
+.compare th { font-family: var(--serif); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); font-weight: 500; text-align: left; padding: 14px 14px 10px 0; }
+.compare td { font-size: 15.5px; line-height: 1.55; vertical-align: top; padding: 12px 14px 12px 0; border-top: 0.5px solid var(--rule-soft); color: var(--ink); }
+.compare td:first-child { width: 34%; font-weight: 500; }
+.endmatter { max-width: 700px; margin: 56px auto 0; padding-top: 26px; border-top: 0.5px solid var(--rule); }
+.em-label { font-family: var(--serif); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; font-weight: 500; }
+.learn-more { font-size: 16.5px; margin: 0 0 32px; }
+.learn-more a { color: var(--ink); text-decoration: none; border-bottom: 0.5px solid var(--accent); }
+table.index { width: 100%; border-collapse: collapse; }
+table.index td { padding: 12px 0; border-bottom: 0.5px solid var(--rule-soft); font-size: 15px; vertical-align: top; }
+table.index tr:last-child td { border-bottom: none; }
+table.index td:first-child { width: 56%; padding-right: 18px; }
+table.index td:last-child { color: var(--muted); }
+table.index a { color: var(--ink); text-decoration: none; border-bottom: 0.5px dotted var(--accent); }
+.page-foot { max-width: 1140px; margin: 0 auto; padding: 24px 28px 60px; font-family: var(--sans); font-size: 13px; color: var(--muted); text-align: center; }
+.page-foot a { color: var(--ink); text-decoration: none; border-bottom: 0.5px solid var(--accent); }
+em { font-style: italic; }
+.plate .credit{display:block;margin-top:.4rem;font-size:.78em;line-height:1.4;opacity:.62}
+.imgnote{max-width:60ch;margin:2.5rem auto 2rem;font-size:.78em;line-height:1.5;opacity:.55;text-align:center}
+
+/*WV-A11Y-1019*/.gloss>.gloss-body{display:none;max-width:min(280px,calc(100vw - 32px))}.gloss[data-open="true"]>.gloss-body,.gloss:hover>.gloss-body{display:block}@media print{.gloss>.gloss-body{display:none!important}}.gloss-kind{font-size:11px!important}.credit{font-size:max(11px,.78em)!important}h1,h2,h3,em{overflow-wrap:break-word}.strip>*{min-width:0;overflow-wrap:break-word}@media (max-width:520px){h1{hyphens:auto}}@media (max-width:640px){td,th{overflow-wrap:anywhere}table.auction th,table.auction td{padding-left:10px;padding-right:10px}}</style><div class="wvb"><article class="folio">
+  <div class="kicker">Language &amp; Rhetoric &middot; Writing well</div>
+  <h1>Politics and the English Language</h1>
+  <p class="deck">In April 1946 George Orwell rewrote one verse of Ecclesiastes in the language of a committee report, and that single exhibit still teaches more about clear prose than the six rules everyone quotes.</p>
+  <div class="rule"></div>
+
+  <figure class="plate tall">
+    <div class="frame"><img src="img/h/politics-and-the-english-language.webp" alt="Black-and-white head-and-shoulders photograph of George Orwell, with thick dark hair brushed back, a narrow moustache and a level gaze at the camera."></div>
+    <figcaption>George Orwell, photographed for his press card, about 1943. Photographer unknown. <span class="credit">Source: <a href="https://commons.wikimedia.org/wiki/File:George_Orwell_press_photo.jpg" rel="noopener noreferrer" target="_blank">Wikimedia Commons</a>, where the author and licence terms for this file are recorded.</span></figcaption>
+  </figure>
+
+  <div class="body">
+
+    <p>In the April 1946 number of <em>Horizon</em>, the London literary monthly, George Orwell copied out a verse of Ecclesiastes and then turned it into the dead prose of officialdom. The verse is the one about the race and the swift. His version opens &ldquo;Objective consideration of contemporary phenomena compels the conclusion&rdquo; and goes on to speak of &ldquo;success or failure in competitive activities.&rdquo; Then he counted. The King James sentence runs to 49 words and 60 syllables. His rewrite needs only 38 words, yet it carries 90 syllables, and eighteen of those words come from Latin roots.</p>
+
+    <p>Set the two side by side and the loss is plain. The rewrite is shorter on the page and slower in the mouth, and everything a reader could picture has gone: the runner, the soldier, the loaf. That one comparison carries the whole essay. A writer who reaches for the ready-made phrase stops looking at the thing he means, and his reader stops seeing it too.</p>
+
+    <div class="read">
+      <div class="read-head"><span>Read</span><span class="who">Ecclesiastes 9:11 &middot; tap the dotted words for a gloss</span></div>
+      <div class="read-body">
+        <p>I <button type="button" class="gloss" aria-haspopup="dialog">returned<span class="gloss-body" role="dialog"><span class="gloss-kind">Word</span>Turned again, that is, looked once more and considered; the Preacher is reporting a second, harder look at the world.</span></button>, and saw <button type="button" class="gloss" aria-haspopup="dialog">under the sun<span class="gloss-body" role="dialog"><span class="gloss-kind">Phrase</span>The refrain of Ecclesiastes for life in this world, the realm of what people can see and do.</span></button>, that the race is not to the swift, nor the battle to the strong, neither yet <button type="button" class="gloss" aria-haspopup="dialog">bread<span class="gloss-body" role="dialog"><span class="gloss-kind">Word</span>A living: food, and by extension the means of earning it.</span></button> to the wise, nor yet riches to men of understanding, nor yet favour to men of skill; but time and chance <button type="button" class="gloss" aria-haspopup="dialog">happeneth<span class="gloss-body" role="dialog"><span class="gloss-kind">Word</span>Happens to, befalls. The -eth ending is the older English form of the third-person singular, kept in the King James register.</span></button> to them all.</p>
+      </div>
+      <div class="read-source">Ecclesiastes 9:11, King James Version (1611)</div>
+    </div>
+
+    <p>Orwell built the case from five specimens he had collected: passages by Professor Harold Laski and Professor Lancelot Hogben, an essay on psychology in the New York magazine <em>Politics</em>, a Communist pamphlet and a reader&rsquo;s letter to <em>Tribune</em>. He sorted their faults into four families. Dying metaphors are figures worn so smooth that nobody sees them any longer, like <em>toe the line</em>. Verbal false limbs pad a plain verb into a phrase, so that <em>render inoperative</em> stands in for break and <em>give rise to</em> for cause. Pretentious diction dresses a claim up, as with <em>epoch-making</em>. Meaningless words, such as <em>romantic</em> or <em>values</em> in art criticism, point at nothing a reader could check. Prose assembled from such parts, he wrote, is &ldquo;tacked together like the sections of a prefabricated hen-house.&rdquo;</p>
+
+    <p>The title earns its politics in the second half. Orwell held that &ldquo;the slovenliness of our language makes it easier for us to have foolish thoughts,&rdquo; and that the damage feeds on itself, much as a drinker who feels a failure drinks more and so fails more. Political speech, he argued, depends on that loop. &ldquo;Defenceless villages are bombarded from the air,&rdquo; their people driven into the countryside, and the official word for it is pacification, a word that names the act without calling up a single image of it. Three years later <em>Nineteen Eighty-Four</em> gave the habit a name of its own, Newspeak, which Britannica defines as propaganda built from euphemism, circumlocution and the inversion of customary meanings.</p>
+
+    <p>The rules are what most people remember. In plain summary, Orwell&rsquo;s six say: avoid any figure of speech you are used to seeing in print; prefer the short word to the long; cut every word that can be cut; prefer the active voice; prefer everyday English to foreign phrases, scientific words and jargon. The sixth tells you to break any of the others &ldquo;sooner than say anything outright barbarous.&rdquo;</p>
+
+    <p>He did not claim to obey them. Near the end he warns that a reader looking back through the essay will find he has &ldquo;again and again committed the very faults&rdquo; he protests against, and the linguist Geoffrey Pullum has since done the counting: about 26 per cent of the essay&rsquo;s transitive verbs are passive, against roughly 17 per cent in ordinary prose. The rules were never the strongest part. Orwell himself conceded that &ldquo;one could keep all of them and still write bad English.&rdquo; What holds up is the set of questions he puts to every sentence, beginning &ldquo;What am I trying to say? What words will express it?&rdquo; and going on to ask whether an image is fresh, whether the thing could be said more shortly and whether anything is avoidably ugly. His summary of the method is the line worth memorising: &ldquo;let the meaning choose the word, and not the other way about.&rdquo;</p>
+
+    <p>Try it tonight with a pen. Print one paragraph you wrote this week, an email or a memo or a page of a brief. Underline every phrase you have met in print a hundred times, and box every noun that hides a verb, such as <em>made a determination</em> or <em>gave consideration to</em>. Rewrite the paragraph so that each sentence names someone doing something. Then count words and syllables before and after, as Orwell did with Ecclesiastes; when the syllables fall faster than the words, the abstractions have gone.</p>
+
+    <p>Keep one test from the essay for meetings, contracts and the evening news. When a phrase stands for an action, ask what a camera would have filmed. Pacification fails at once, and so does <em>a negative patient outcome</em>. A phrase with nothing to film is either an honest abstraction or a hiding place, and that question tells you which to suspect. If someone recites the six rules at you over coffee, you can answer: &ldquo;The best of Orwell&rsquo;s rules is the sixth, and the essay that gave us the other five runs to about a quarter passive verbs.&rdquo;</p>
+
+  </div>
+
+  <footer class="endmatter">
+    <p class="em-label">Learn more</p>
+    <p class="learn-more"><a target="_blank" rel="noopener" href="https://www.orwellfoundation.com/the-orwell-foundation/orwell/essays-and-other-works/politics-and-the-english-language/">The full text of &ldquo;Politics and the English Language,&rdquo; at the Orwell Foundation &rarr;</a></p>
+    <p class="em-label">Index</p>
+    <table class="index">
+      <tr><td>The Ecclesiastes rewrite and its counts, the five specimens, the four families of fault, the hen-house, pacification, the questions and the six rules</td><td><a target="_blank" rel="noopener" href="https://www.orwellfoundation.com/the-orwell-foundation/orwell/essays-and-other-works/politics-and-the-english-language/">The Orwell Foundation &rarr;</a></td></tr>
+      <tr><td>The verse itself</td><td><a target="_blank" rel="noopener" href="https://biblehub.com/kjv/ecclesiastes/9-11.htm">Ecclesiastes 9:11, King James Version &rarr;</a></td></tr>
+      <tr><td>Counting Orwell&rsquo;s own passives</td><td><a target="_blank" rel="noopener" href="https://pullum.ppls.ed.ac.uk/passive_loathing.html">Geoffrey K. Pullum, &ldquo;Fear and Loathing of the English Passive&rdquo; &rarr;</a></td></tr>
+      <tr><td>Newspeak and <em>Nineteen Eighty-Four</em></td><td><a target="_blank" rel="noopener" href="https://www.britannica.com/art/newspeak">Britannica, Newspeak &rarr;</a></td></tr>
+      <tr><td>Writers on their own sentences</td><td><a target="_blank" rel="noopener" href="https://www.theparisreview.org/interviews">The Paris Review Interviews &rarr;</a></td></tr>
+    </table>
+  </footer>
+</article></div>
