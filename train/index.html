@@ -2438,15 +2438,26 @@ html.td-on body:has(.p30[data-p30="switch"]) .toast{opacity:0;pointer-events:non
 .r18tpl .r svg{width:18px;height:18px;color:var(--r18run)}
 .r18reset{display:block;margin:18px auto 30px}
 .r18ok svg{width:18px;height:18px}
-.r18wh{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding-right:0}
-.r18wh .num{margin-left:auto}
-.r18cta{display:flex;align-items:center;gap:5px;color:var(--r18run);font-weight:600;font-size:14px;margin-left:10px}
-.r18cta svg{width:7px;height:12px}
+.r18wh{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding-right:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.r18wh .r18wd{margin-left:0;color:var(--onf,rgba(255,255,255,.55));font-weight:500}
+.r18cta{display:inline-flex;align-items:center;gap:6px;margin-left:auto;height:32px;padding:0 13px 0 11px;border-radius:16px;background:rgba(255,92,58,.16);border:1px solid rgba(255,92,58,.45);color:var(--accent);font-weight:600;font-size:14px;letter-spacing:-.01em;transition:transform .12s ease,background .12s ease}
+.r18cta svg{width:16px;height:16px}
+.r18wh:active .r18cta{transform:scale(.96);background:rgba(255,92,58,.26)}
+.r18dr .d svg{width:20px;height:20px}.r18dr.run .d{color:var(--accent)}.r18dr.done .d{color:var(--accent)}.r18dr .r svg{width:7px;height:12px;opacity:.45}
+.r18wk{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;height:48px;border-radius:14px;background:var(--glass);border:1px solid var(--gedge,rgba(255,255,255,.1));color:var(--accent);font:inherit;font-weight:600;font-size:15px}
+.r18wk svg{width:18px;height:18px}
 .p30[data-p30="week"]:has(~ .p30){visibility:hidden}
 .r18opt{display:grid;place-items:center;text-align:center;padding:0 6px}
 .r18acts button{display:grid;place-items:center;text-align:center}
 .p30 .r18acts .r18del{color:#ff6b62;background:var(--glass,rgba(255,255,255,.07));box-shadow:var(--gedge,none)}
 .p30 .r18acts .r18go{color:#fff}
+
+.r18tile.rec .ic,.r18opt.rec.on,.r18dr.rec .d{color:#7FD3C4}
+.r18opt.rec.on{border-color:rgba(127,211,196,.6);background:rgba(127,211,196,.14)}
+.r18note{margin:12px 4px 0;font-size:13px;line-height:1.4;color:var(--onf,rgba(255,255,255,.55))}
+.trow.r18open .nm{color:var(--onf,rgba(255,255,255,.45));font-weight:500}
+.trow.r18open .tk{opacity:.35}
+.trow.r18open.past{opacity:.6}
 </style>
 </head>
 <body>
@@ -2558,7 +2569,7 @@ html.td-on body:has(.p30[data-p30="switch"]) .toast{opacity:0;pointer-events:non
 
 <script>
 "use strict";
-var VERSION="v29.2";
+var VERSION="v29.3";
 var I={
   play:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 5l12 7-12 7V5Z" fill="currentColor"/></svg>',
   chevD:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -5709,6 +5720,7 @@ function r17Rate(j){var id=R17.vid;if(!id)return;var k=["good","bad","broken"][j
     busy:     [["kb10"], ["run"], [], ["run"], ["kb10"], [], ["run"]]
   };
   var TPL_NAMES = { standard: "Standard", light: "Light strength", kb: "Kettlebell only", more: "Run more", busy: "Busy week" };
+  var REC_NAME = { walk: "Walk", mobility: "Mobility", stretch: "Stretch", pilates: "Pilates" };
   var FIRST = { "2026-12-08": [], "2026-12-09": ["run"], "2026-12-10": [], "2026-12-11": ["run"], "2026-12-12": ["kb"], "2026-12-13": ["run"] };
   var KB_ORDER = ["base", "flow", "floor"], KB_FILE = { base: "kb", flow: "kbb", floor: "kbc" };
   var KIND_NAME = { speed: "Speed", recovery: "Recovery", long: "Long", race: "Race" };
@@ -5872,8 +5884,10 @@ function r17Rate(j){var id=R17.vid;if(!id)return;var k=["good","bad","broken"][j
       var runsDoneWk = 0; wk.forEach(function (x) { if (x.day.cardio.length) runsDoneWk++; });
       wk.forEach(function (x, idx) {
         var k = x.k, d = x.day, s = x.slots; if (k < today) return;
-        var liftDoneToday = d.items.length, runDoneToday = d.cardio.length;
+        var liftDoneToday = d.items.filter(function (it) { return it.stream === "lift"; }).length, runDoneToday = d.cardio.length;
         s.forEach(function (t) {
+          var rc = /^rec:(\w+)$/.exec(t);
+          if (rc) { d.items.push({ stream: "rec", title: "Recovery - " + (REC_NAME[rc[1]] || rc[1]), rec: rc[1], done: false, ad: { type: "rec", slot: t } }); d.ad.slots.push(t); return; }
           if (/^run/.test(t)) {
             if (runDoneToday) { runDoneToday = 0; return; }
             var pk = (/^run:(\w+)$/.exec(t) || [])[1] || null;
@@ -5891,13 +5905,14 @@ function r17Rate(j){var id=R17.vid;if(!id)return;var k=["good","bad","broken"][j
           d.items.push({ stream: "lift", title: "Lift - " + fk, file: fk + ".html", done: false, ad: { type: "kb", slot: t, len: len } }); strengthN++;
         });
       });
+      function hasRec(dd) { return dd.items.some(function (it) { return it.stream === "rec"; }); }
       var plannedRuns = 0; wk.forEach(function (x) { x.day.cardio.forEach(function (c) { if (!c.done) plannedRuns++; }); });
       var need = Math.max(0, 3 - (runsDoneWk + plannedRuns));
       function hasRun(j) { return j >= 0 && j < 7 && wk[j].day.cardio.length > 0; }
       if (mon === WEEK0) need = 0;               /* finals week stands as he planned it */
       for (var pass = 0; pass < 2 && need > 0; pass++) {
         for (var j = 6; j >= 0 && need > 0; j--) {
-          var x = wk[j]; if (x.k < today || x.day.blocked || rest(x.k) || x.day.cardio.length) continue;
+          var x = wk[j]; if (x.k < today || x.day.blocked || rest(x.k) || x.day.cardio.length || hasRec(x.day)) continue;
           if (pass === 0 && (hasRun(j - 1) || hasRun(j + 1))) continue;
           x.day.cardio.push({ title: "Cardio - NRC run", done: false, nrc: { open: true, auto: true } }); x.day.ad.auto.push("run"); need--;
         }
@@ -5928,7 +5943,7 @@ function r17Rate(j){var id=R17.vid;if(!id)return;var k=["good","bad","broken"][j
              nextWeek: simPw, weeks: nrc.length, credit: credit }
     };
   }
-  var API = { build: build, TPL: TPL, TPL_NAMES: TPL_NAMES, START: START, WEEK0: WEEK0, monOf: monOf, add: add, dow: dow, focusKind: focusKind, KIND_NAME: KIND_NAME };
+  var API = { build: build, TPL: TPL, TPL_NAMES: TPL_NAMES, START: START, WEEK0: WEEK0, monOf: monOf, add: add, dow: dow, focusKind: focusKind, KIND_NAME: KIND_NAME, REC_NAME: REC_NAME };
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.OngoPlan = API;
 })(window);
 
@@ -5950,23 +5965,27 @@ function r18Plan(){var ss=S.sessions||[],l=ss[ss.length-1]||{},m=S.weekMoves||{}
 function r18On(){return !!(PLAN_CACHE&&PLAN_CACHE.adaptive===true);}
 var r18RawV289=planDayRaw;
 planDayRaw=function(k){if(r18On()&&k&&k>=OngoPlan.WEEK0){var p=r18Plan();if(k<=p.end){var d=p.days[k];if(!d)return null;
-    return {blocked:!!d.blocked,items:d.items.map(function(it){var f=focusOfFile(it.file);return {stream:"lift",title:"Lift - "+capF(f),file:it.file,done:it.done,ad:it.ad};}),
+    return {blocked:!!d.blocked,items:d.items.map(function(it){if(it.stream==="rec")return {stream:"rec",title:it.title,rec:it.rec,done:r18RecDone(k,it.rec),ad:it.ad};var f=focusOfFile(it.file);return {stream:"lift",title:"Lift - "+capF(f),file:it.file,done:it.done,ad:it.ad};}),
       cardio:d.cardio.map(function(c){return {title:c.title,done:c.done,nrc:c.nrc};})};}
     return null;}
   return r18RawV289(k);};
-var r18BackV289=p30Back;p30Back=function(){var top=P30[P30.length-1];if(top&&top.id==="week")R18.edit=false;var r=r18BackV289.apply(this,arguments);var t=P30[P30.length-1];if(t&&t.id==="week"){R18.memo=null;try{p30Redraw();}catch(e){}}return r;};
+var r18BackV289=p30Back;p30Back=function(){var top=P30[P30.length-1];if(top&&top.id==="week")R18.edit=false;var r=r18BackV289.apply(this,arguments);var t=P30[P30.length-1];if(t&&t.id==="week"){R18.memo=null;try{p30Redraw();}catch(e){}}else if(!P30.length&&r18On()){R18.memo=null;try{refreshCurrent();}catch(e){}}return r;};
 var r18SaveSave=save;save=function(){R18.memo=null;return r18SaveSave.apply(this,arguments);};
 var r18SrcV289=tdSrc,r18OrphV289=tdOrphans,r18SaveMovesV289=tdSaveMoves,r18DayTapV289=tdDayTap;
 tdSrc=function(k){return r18On()?k:r18SrcV289(k);};
 tdOrphans=function(){return r18On()?[]:r18OrphV289();};
 var r18BlockV289=tdBlock;tdBlock=function(){var b=r18BlockV289();if(!r18On())return b;var p=r18Plan();return {s:(b&&b.s)||OngoPlan.WEEK0,e:(b&&b.e&&b.e>p.end)?b.e:p.end};};
 tdSaveMoves=function(map){if(!r18On())return r18SaveMovesV289(map);var a=r18Adapt();r18SaveAdapt(a);};
-tdDayTap=function(k){if(!r18On())return r18DayTapV289(k);if(k<TODAY||k<OngoPlan.WEEK0){dayDetail(k);return;}var mon=OngoPlan.monOf(k);if(mon>OngoPlan.add(OngoPlan.monOf(TODAY),7)){dayDetail(k);return;}p30Open("week",mon);};
+tdDayTap=function(k){if(!r18On())return r18DayTapV289(k);if(k<TODAY||k<OngoPlan.WEEK0){dayDetail(k);return;}var mon=OngoPlan.monOf(k);if(mon>OngoPlan.add(OngoPlan.monOf(TODAY),7)){dayDetail(k);return;}
+  var rows=r18Rows(k);if(!rows.length){p30Open("wpick",{k:k,i:-1});return;}
+  if(rows.length===1){var r=rows[0];if(r.done){if(r.run)p30Open("wrun",k);else dayDetail(k);}else p30Open("wpick",{k:k,i:0});return;}
+  p30Open("wday",k);};
 function weekPage(){p30Open("week",OngoPlan.monOf(TODAY));}
 
 var R18_KN={speed:"Speed",recovery:"Recovery",long:"Long",race:"Race"};
 function r18Rows(k){var p=r18Plan(),d=p.days[k]||{items:[],cardio:[]},out=[];
-  d.items.forEach(function(it){var f=focusOfFile(it.file),kb=it.ad&&it.ad.type==="kb",sl=it.ad&&it.ad.slot;
+  d.items.forEach(function(it){if(it.stream==="rec"){out.push({t:(it.ad&&it.ad.slot)||"rec:"+it.rec,done:r18RecDone(k,it.rec),n:r18RecName(it.rec),ic:r18RecIc(it.rec),rec:it.rec});return;}
+    var f=focusOfFile(it.file),kb=it.ad&&it.ad.type==="kb",sl=it.ad&&it.ad.slot;
     out.push({t:(sl&&/:/.test(sl))?sl:kb?(it.ad&&it.ad.len===10?"kb10":"kb"):(it.ad&&it.ad.type==="heavy"?"heavy":"other"),f:f,done:it.done,n:capF(f),ic:kb?R17_IC.kb:R17_IC.db,lift:true});});
   d.cardio.forEach(function(c){var n=c.nrc||{},nm,sub="";
     if(c.done){nm=n.kind?R18_KN[n.kind]+" run":"Run";sub=n.guided||"";}else{nm="NRC run";sub=n.grace?"Long run · finishes week "+n.w:(n.longDue&&!n.plan?"Long run still to do":"");}
@@ -5981,14 +6000,22 @@ function r18Move(k,i,to){if(to===k||to<TODAY)return;var was=JSON.stringify(r18Ad
 function r18Skip(k,i){var was=JSON.stringify(r18Adapt());r18Edit(OngoPlan.monOf(k),function(D){(D[k]||[]).splice(i,1);});r18After("Skipped",was);}
 function r18Swap(k,i){var was=JSON.stringify(r18Adapt());r18Edit(OngoPlan.monOf(k),function(D){var t=(D[k]||[])[i];if(t==="heavy")D[k][i]="kb";else if(t==="kb"||t==="kb10")D[k][i]="heavy";});r18After("Swapped",was);}
 function r18Add(k,t){var was=JSON.stringify(r18Adapt());r18Edit(OngoPlan.monOf(k),function(D){(D[k]=D[k]||[]).push(t);});r18After("Added",was);}
+function r18TplDef(j){var was=JSON.stringify(r18Adapt()),names=Object.keys(OngoPlan.TPL),a=JSON.parse(was);a.tpl=names[j];r18SaveAdapt(a);r18After(OngoPlan.TPL_NAMES[names[j]],was);}
 function r18Tpl(mon,j){var was=JSON.stringify(r18Adapt()),names=Object.keys(OngoPlan.TPL),a=JSON.parse(was);a.weeks=a.weeks||{};a.weeks[mon]={tpl:names[j]};r18SaveAdapt(a);r18After(OngoPlan.TPL_NAMES[names[j]],was);}
 function r18Reset(mon){var was=JSON.stringify(r18Adapt()),a=JSON.parse(was);if(a.weeks)delete a.weeks[mon];r18SaveAdapt(a);r18After("Reset",was);}
 function r18Tag(k,kind){var was=JSON.stringify(r18Adapt()),a=JSON.parse(was);a.tags=a.tags||{};if(kind)a.tags[k]=kind;else delete a.tags[k];r18SaveAdapt(a);p30Back();r18After("Saved",was);}
-function r18After(msg,was){R18.memo=null;try{p30Redraw();}catch(e){}toast(msg,function(){var m=(S.weekMoves&&typeof S.weekMoves==="object")?S.weekMoves:{};
+function r18After(msg,was){R18.memo=null;if(P30.length){try{p30Redraw();}catch(e){}}else{try{refreshCurrent();}catch(e){}}toast(msg,function(){var m=(S.weekMoves&&typeof S.weekMoves==="object")?S.weekMoves:{};
   S.weekMoves={wk:m.wk||planWeekKeys()[0],map:{},adapt:JSON.parse(was),at:Date.now()};R18.memo=null;save();if(P30.length){try{p30Redraw();}catch(e){}}else refreshCurrent();});}
 function r18DayName(k){return k===TODAY?"Today":dayFromKey(k).toLocaleDateString("en-US",{weekday:"long"});}
 function r18Short(k){var d=dayFromKey(k);return (d.getMonth()+1)+"/"+d.getDate();}
-function r18Kind(r){return r.run?"run":(/^heavy|^other/.test(r.t))?"heavy":"kb";}
+var R18_REC_TRACK={mobility:"mobility",stretch:"recovery",pilates:"pilates"};
+function r18RecName(x){return (OngoPlan.REC_NAME&&OngoPlan.REC_NAME[x])||capF(x);}
+function r18RecIc(x){var t=R18_REC_TRACK[x];return (t&&typeof S29_IC!=="undefined"&&S29_IC[t])||R17_IC.walk||R18_IC.walk;}
+function r18RecLesson(x){var t=R18_REC_TRACK[x];if(!t)return null;var l=ladderList(t);return l.length?l[ladderPos(t)%l.length]:null;}
+function r18RecDone(k,x){if(x==="walk")return (S.sessions||[]).some(function(s){return s&&s.date===k&&s.type==="activity"&&/walk/i.test(s.activity||"walk");});
+  var t=R18_REC_TRACK[x],vd=((S.progress||{}).vdone)||{};return Object.keys(vd).some(function(id){var v=vd[id]===k?vidById(id):null;return !!(v&&v.c===t);});}
+function r18RecGo(x){var v=r18RecLesson(x);if(v)sessionVidSheet(v.id);else logSheet();}
+function r18Kind(r){return r.rec?"rec":r.run?"run":(/^heavy|^other/.test(r.t))?"heavy":"kb";}
 function r18TileLabel(r){if(r.run)return r.done?(r.n.replace(/ run$/,"")):(r.tag||"Run");return r.n;}
 P30_R.week=function(mon){mon=mon||OngoPlan.monOf(TODAY);R18.mon=mon;var p=r18Plan(),cur=OngoPlan.monOf(TODAY),isCur=mon===cur,run=p.run;
   var wkN=isCur?(run.graceOpen?run.nextWeek:run.week):run.nextWeek,a=dayFromKey(mon),z=dayFromKey(OngoPlan.add(mon,6)),M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -5998,8 +6025,7 @@ P30_R.week=function(mon){mon=mon||OngoPlan.monOf(TODAY);R18.mon=mon;var p=r18Pla
     '<div class="r18wsw"><button onclick="r18Wk(0)"'+(isCur?' class="on"':'')+'>This</button><button onclick="r18Wk(1)"'+(isCur?'':' class="on"')+'>Next</button></div></div>';
   var rs=(R18_NRC.weeks[(run.finished?run.weeks:wkN)-1]||{}).runs||[],doneI=isCur&&!run.graceOpen?run.done:[];
   h+='<div class="r18pl"><span class="r18plk">10K</span><span class="r18plw">Week '+(run.finished?run.weeks:wkN)+'</span><span class="r18pips">'+
-    rs.map(function(r,j){return '<i class="'+(doneI.indexOf(j)>=0?'on':'')+(r.kind==="long"||r.kind==="race"?' lg':'')+'" title="'+R18_KN[r.kind]+'"></i>';}).join("")+'</span>'+
-    '<button class="r18shp" onclick="p30Open(\'wshape\',\''+mon+'\')">'+OngoPlan.TPL_NAMES[isCur?p.tpl:p.tplNext]+R18_IC.down+'</button></div>';
+    rs.map(function(r,j){return '<i class="'+(doneI.indexOf(j)>=0?'on':'')+(r.kind==="long"||r.kind==="race"?' lg':'')+'" title="'+R18_KN[r.kind]+'"></i>';}).join("")+'</span></div>';
   h+='<div class="r18board">';
   for(var i=0;i<7;i++){var k=OngoPlan.add(mon,i),past=k<TODAY,rows=r18Rows(k),d=dayFromKey(k);
     h+='<div class="r18row'+(past?' past':'')+(k===TODAY?' now':'')+'" data-k="'+k+'"><div class="r18day"><span class="w">'+["MON","TUE","WED","THU","FRI","SAT","SUN"][i]+'</span><span class="n num">'+d.getDate()+'</span></div><div class="r18slots">';
@@ -6012,21 +6038,28 @@ P30_R.week=function(mon){mon=mon||OngoPlan.monOf(TODAY);R18.mon=mon;var p=r18Pla
     h+='</div></div>';}
   return h+'</div>';};
 function r18Wk(j){var cur=OngoPlan.monOf(TODAY),t=P30[P30.length-1];if(!t)return;t.arg=j?OngoPlan.add(cur,7):cur;p30Redraw();}
-P30_R.wshape=function(mon){var p=r18Plan(),cur=OngoPlan.monOf(TODAY),tp=mon===cur?p.tpl:p.tplNext,names=Object.keys(OngoPlan.TPL);
-  return p30Top("Week shape",mon===cur?"This week":"Next week")+'<div class="tgl tsec s29card c30list r18tpl">'+names.map(function(n,j){var row=OngoPlan.TPL[n].map(function(sl){return sl.length?sl.map(function(x){return '<i class="r18m '+(/^run/.test(x)?"run":x==="heavy"?"heavy":"kb")+'"></i>';}).join(""):'<i class="r18m none"></i>';}).join('<b></b>');
-      return '<button class="trow c30row'+(n===tp?' on':'')+'" onclick="r18Tpl(\''+mon+'\','+j+');p30Back()"><span class="nm">'+OngoPlan.TPL_NAMES[n]+'<span class="r18pat">'+row+'</span></span><span class="r">'+(n===tp?R18_IC.ok:'')+'</span></button>';}).join("")+'</div>'+
-    '<button class="c30cap txt r18reset" onclick="r18Reset(\''+mon+'\');p30Back()">Reset week</button>';};
+P30_R.wshape=function(mon){var p=r18Plan(),cur=OngoPlan.monOf(TODAY),def=mon==="default",tp=def?(OngoPlan.TPL[r18Adapt().tpl]?r18Adapt().tpl:"standard"):mon===cur?p.tpl:p.tplNext,names=Object.keys(OngoPlan.TPL);
+  return p30Top(def?"Default week":"Week shape",def?"What a new week starts as":mon===cur?"This week":"Next week")+'<div class="tgl tsec s29card c30list r18tpl">'+names.map(function(n,j){var row=OngoPlan.TPL[n].map(function(sl){return sl.length?sl.map(function(x){return '<i class="r18m '+(/^run/.test(x)?"run":x==="heavy"?"heavy":"kb")+'"></i>';}).join(""):'<i class="r18m none"></i>';}).join('<b></b>');
+      return '<button class="trow c30row'+(n===tp?' on':'')+'" onclick="'+(def?'r18TplDef('+j+')':'r18Tpl(\''+mon+'\','+j+')')+';p30Back()"><span class="nm">'+OngoPlan.TPL_NAMES[n]+'<span class="r18pat">'+row+'</span></span><span class="r">'+(n===tp?R18_IC.ok:'')+'</span></button>';}).join("")+'</div>'+
+    (def?'<p class="r18note">Your days still move freely on the week board. This only sets where a fresh week starts.</p>':'<button class="c30cap txt r18reset" onclick="r18Reset(\''+mon+'\');p30Back()">Reset week</button>');};
 var R18_PICK=[["Runs",[["run","NRC run"],["run:speed","Speed"],["run:recovery","Recovery"],["run:long","Long"]]],
+  ["Recovery",[["rec:walk","Walk"],["rec:mobility","Mobility"],["rec:stretch","Stretch"],["rec:pilates","Pilates"]]],
   ["Kettlebell",[["kb:kb10","Base 10"],["kb:kb20","Base 20"],["kb:kbb10","Flow 10"],["kb:kbb20","Flow 20"],["kb:kbc10","Floor 10"],["kb:kbc20","Floor 20"]]],
   ["Heavy",[["heavy:fullA","Full body A"],["heavy:fullB","Full body B"]]]];
 P30_R.wpick=function(a){var k=a.k,i=a.i,r=i>=0?r18Rows(k)[i]:null,cur=r?(/:/.test(r.t)?r.t:r.lift?(r18Kind(r)==="heavy"?"heavy:":"kb:")+r.f:r.t):"",mon=OngoPlan.monOf(k),h=p30Top(r?r.n+(r.tag?" · "+r.tag:""):"Add",r18DayName(k));
-  R18_PICK.forEach(function(g){h+='<div class="r18pg"><span class="r18pgh">'+g[0]+'</span><div class="r18pgg">'+g[1].map(function(o){var kind=/^run/.test(o[0])?"run":/^heavy/.test(o[0])?"heavy":"kb";
+  R18_PICK.forEach(function(g){h+='<div class="r18pg"><span class="r18pgh">'+g[0]+'</span><div class="r18pgg">'+g[1].map(function(o){var kind=/^run/.test(o[0])?"run":/^rec/.test(o[0])?"rec":/^heavy/.test(o[0])?"heavy":"kb";
       return '<button class="r18opt '+kind+(o[0]===cur?' on':'')+'" onclick="r18Pick(\''+k+'\','+i+',\''+o[0]+'\')">'+p30E(o[1])+'</button>';}).join("")+'</div></div>';});
   if(r){var days='';for(var j=0;j<7;j++){var d=OngoPlan.add(mon,j);days+='<button class="r18mv'+(d===k?' on':'')+'"'+(d<TODAY?' disabled':'')+' onclick="p30Back();r18Move(\''+k+'\','+i+',\''+d+'\')">'+["M","T","W","T","F","S","S"][j]+'<b class="num">'+dayFromKey(d).getDate()+'</b></button>';}
     h+='<div class="r18pg"><span class="r18pgh">Move to</span><div class="r18mvs">'+days+'</div></div>';
-    h+='<div class="r18acts">'+(r.lift?'<button class="r18go" onclick="p30Back();r18Open(\''+k+'\','+i+')">Start</button>':'')+'<button class="r18del" onclick="p30Back();r18Skip(\''+k+'\','+i+')">Clear</button></div>';}
+    h+='<div class="r18acts">'+(r.lift?'<button class="r18go" onclick="p30Back();r18Open(\''+k+'\','+i+')">Start</button>':(r.rec&&r.rec!=="walk"&&!r.done?'<button class="r18go" onclick="p30Back();r18RecGo(\''+r.rec+'\')">Start</button>':''))+'<button class="r18del" onclick="p30Back();r18Skip(\''+k+'\','+i+')">Clear</button></div>';}
   return h;};
 P30_R.wslot=function(a){return P30_R.wpick(a);};
+P30_R.wday=function(k){var rows=r18Rows(k),mon=OngoPlan.monOf(k),o=rows.map(function(r,j){var tap=r.done?(r.run?"p30Open('wrun','"+k+"')":"dayDetail('"+k+"')"):"p30Open('wpick',{k:'"+k+"',i:"+j+"})";
+    return '<button class="trow c30row r18dr '+r18Kind(r)+(r.done?' done':'')+'" onclick="'+tap+'"><span class="d">'+(r.done?R18_IC.ok:r.ic)+'</span><span class="nm">'+p30E(r18TileLabel(r))+'</span><span class="r">'+S29_IC.chev+'</span></button>';}).join("");
+  o+='<button class="trow c30row r18dr add" onclick="p30Open(\'wpick\',{k:\''+k+'\',i:-1})"><span class="d">'+R17_IC.plus+'</span><span class="nm">Add</span></button>';
+  return p30Top(r18DayName(k),dayFromKey(k).toLocaleDateString("en-US",{month:"short",day:"numeric"}))+'<div class="tgl tsec s29card c30list">'+o+'</div>'+
+    '<button class="r18wk" onclick="p30Back();p30Open(\'week\',\''+mon+'\')">'+R18_IC.cal+'Plan the whole week</button>';};
+
 function r18Pick(k,i,t){var was=JSON.stringify(r18Adapt());p30Back();
   r18Edit(OngoPlan.monOf(k),function(D){D[k]=D[k]||[];if(i>=0&&i<D[k].length)D[k][i]=t;else D[k].push(t);});r18After(i>=0?"Swapped":"Added",was);}
 P30_R.wrun=function(k){var p=r18Plan(),c=p.run.credit[k]||{},w=c.w||p.run.week,rs=(R18_NRC.weeks[w-1]||{}).runs||[],seen={},o=[];
@@ -6068,7 +6101,17 @@ document.addEventListener("pointerup",r18GestEnd,true);document.addEventListener
 var r18WeekHTMLV289=td28WeekHTML;
 td28WeekHTML=function(rows){var h=r18WeekHTMLV289(rows);if(!r18On())return h;
   var a='<div class="tgh"><b>This week</b><span class="num">',i=h.indexOf(a);if(i<0)return h;var j=h.indexOf('</span></div>',i);if(j<0)return h;
-  return h.slice(0,i)+'<button class="tgh r18wh" onclick="weekPage()" aria-label="Plan this week"><b>This week</b><span class="num">'+h.slice(i+a.length,j)+'</span><span class="r18cta">Plan'+S29_IC.chev+'</span></button>'+h.slice(j+'</span></div>'.length);};
+  return h.slice(0,i)+'<button class="tgh r18wh" onclick="weekPage()" aria-label="Plan this week"><b>This week</b><span class="num r18wd">'+h.slice(i+a.length,j)+'</span><span class="r18cta">'+R18_IC.cal+'Plan week</span></button>'+h.slice(j+'</span></div>'.length);};
+
+var r18SetV292=settingsBodyHTML;settingsBodyHTML=function(){var h=r18SetV292();if(!r18On())return h;if(typeof R16_SET!=="undefined"&&R16_SET.indexOf("Week")<0)R16_SET.splice(R16_SET.indexOf("Preferences")+1,0,"Week");var a=r18Adapt(),n=OngoPlan.TPL[a.tpl]?a.tpl:"standard";
+  return sgroup("Week",srow("Default week",'<button class="minibtn" onclick="p30Open(\'wshape\',\'default\')">'+OngoPlan.TPL_NAMES[n]+'</button>'),"Where a fresh week starts. Change any day on the week board.")+h;};
+var r18TdWeekV292=td28Week;td28Week=function(){var rows=r18TdWeekV292();if(!r18On())return rows;var ks=planWeekKeys();
+  ks.forEach(function(k,di){var d=planDay(k);(d&&!d.blocked?(d.items||[]):[]).forEach(function(it){if(it.stream!=="rec")return;var done=r18RecDone(k,it.rec);
+      if(it.rec==="walk"&&done&&rows.some(function(r){return r.k===k&&r.extra&&r.sess&&r.sess.type==="activity";}))return;
+      rows.push({k:k,di:di,kind:"rec",rec:it.rec,extra:1,name:r18RecName(it.rec),done:done,st:done?"done":(k<TODAY?"skip":(k===TODAY?"now":"plan"))});});
+    if(!rows.some(function(r){return r.k===k;}))rows.push({k:k,di:di,kind:"open",extra:1,name:k<TODAY?"Rest":"Open",done:false,st:"rest"});});
+  rows.forEach(function(r,i){r._i=i;});rows.sort(function(a,b){return a.k<b.k?-1:a.k>b.k?1:a._i-b._i;});return rows;};
+var r18RowV292=td28RowHTML;td28RowHTML=function(r,i,first){var h=r18RowV292(r,i,first);if(r.kind==="open")h=h.replace('class="trow','class="trow r18open'+(r.k<TODAY?' past':''));return h;};
 
 function renderLiftV282(){
   refreshDate();
