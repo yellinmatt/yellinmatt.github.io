@@ -2458,6 +2458,18 @@ html.td-on body:has(.p30[data-p30="switch"]) .toast{opacity:0;pointer-events:non
 .trow.r18open .nm{color:var(--onf,rgba(255,255,255,.45));font-weight:500}
 .trow.r18open .tk{opacity:.35}
 .trow.r18open.past{opacity:.6}
+
+.r19feel{display:flex;flex-direction:column;align-items:center;gap:8px;margin:12px 0 4px}
+.r19fq{font-size:13px;color:var(--onf,rgba(255,255,255,.55))}
+.r19fs{display:flex;gap:8px}
+.r19f{min-width:84px;height:38px;border-radius:19px;border:1px solid var(--line,rgba(255,255,255,.14));background:var(--glass,rgba(255,255,255,.07));color:inherit;font:inherit;font-size:15px;font-weight:600}
+.r19f.def{border-style:dashed}
+.r19f.on{background:rgba(255,92,58,.18);border-color:rgba(255,92,58,.6);color:var(--accent)}
+.r19fx{font-size:13px;color:var(--onf,rgba(255,255,255,.55))}
+.r19mn{display:flex;align-items:center;gap:14px;font-size:14px}
+.r19mn button{width:34px;height:34px;border-radius:17px;border:1px solid var(--line,rgba(255,255,255,.14));background:var(--glass,rgba(255,255,255,.07));color:inherit;font-size:18px;line-height:1}
+.r19none{padding:14px 4px;font-size:14px;color:var(--onf,rgba(255,255,255,.5))}
+.p30:has(~ .p30){visibility:hidden}
 </style>
 </head>
 <body>
@@ -2569,7 +2581,7 @@ html.td-on body:has(.p30[data-p30="switch"]) .toast{opacity:0;pointer-events:non
 
 <script>
 "use strict";
-var VERSION="v29.3";
+var VERSION="v29.4";
 var I={
   play:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 5l12 7-12 7V5Z" fill="currentColor"/></svg>',
   chevD:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -5772,14 +5784,15 @@ function r17Rate(j){var id=R17.vid;if(!id)return;var k=["good","bad","broken"][j
   function build(o) {
     var today = o.today, nrc = (o.nrc && o.nrc.weeks) || [], adapt = o.adapt || {}, tags = adapt.tags || {},
         weeks = adapt.weeks || {}, over = o.override || {}, raw = o.rawDay || function () { return null; },
-        isRun = o.isRun, isLift = o.isLift, focusOf = o.focusOf;
+        isRun = o.isRun, isLift = o.isLift, focusOf = o.focusOf, recStrength = o.recStrength || function () { return false; };
     var curMon = monOf(today), end = add(curMon, 13), first = WEEK0;
     var sess = (o.sessions || []).filter(function (s) { return s && s.date && s.date >= first && s.date <= today; })
       .slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
-    var runOn = {}, liftsOn = {};
+    var runOn = {}, liftsOn = {}, recOn = {};
     sess.forEach(function (s) {
       if (isRun(s)) { if (s.date >= START) (runOn[s.date] = runOn[s.date] || []).push(s); }
       else if (isLift(s)) (liftsOn[s.date] = liftsOn[s.date] || []).push(s);
+      else if (recStrength(s)) (recOn[s.date] = recOn[s.date] || []).push(s);
     });
     var lastRunEver = null;
     (o.sessions || []).forEach(function (s) { if (s && s.date && s.date < START && s.date <= today && isRun(s) && (!lastRunEver || s.date > lastRunEver)) lastRunEver = s.date; });
@@ -5858,7 +5871,7 @@ function r17Rate(j){var id=R17.vid;if(!id)return;var k=["good","bad","broken"][j
     var simPw = pw, simDone = done.slice(), simFinished = finished, plannedCur = 0;
     if (graceOpen) { simPw = Math.min(pw + 1, nrc.length); simDone = []; }
     for (mon = first; mon <= end; mon = add(mon, 7)) {
-      var future = mon >= curMon, wk = [], heavyN = 0, strengthN = 0;
+      var future = mon >= curMon, wk = [], heavyN = 0, strengthN = 0, recUsed = false;
       if (mon > curMon && !simFinished) {        /* next week: does this week's plan close the plan week? */
         if (complete(simPw, simDone) || simDone.length + plannedCur >= 3) { if (simPw >= nrc.length) simFinished = true; else simPw++; }
         simDone = [];
@@ -5872,6 +5885,7 @@ function r17Rate(j){var id=R17.vid;if(!id)return;var k=["good","bad","broken"][j
           day.items.push({ stream: "lift", title: "Lift - " + f, file: f + ".html", done: true, ad: { type: fk } });
           if (fk === "heavy") heavyN++; strengthN++;
         });
+        if (recOn[k] && !recUsed) { recUsed = true; strengthN++; day.ad.recStrength = true; }
         (runOn[k] || []).slice(0, 1).forEach(function () {
           var c = credit[k] || {}, rn = c.run;
           day.cardio.push({ title: "Cardio - " + (rn ? KIND_NAME[rn.kind] + " run" : "Easy run"), done: true,
@@ -5943,7 +5957,89 @@ function r17Rate(j){var id=R17.vid;if(!id)return;var k=["good","bad","broken"][j
              nextWeek: simPw, weeks: nrc.length, credit: credit }
     };
   }
-  var API = { build: build, TPL: TPL, TPL_NAMES: TPL_NAMES, START: START, WEEK0: WEEK0, monOf: monOf, add: add, dow: dow, focusKind: focusKind, KIND_NAME: KIND_NAME, REC_NAME: REC_NAME };
+
+  var BOOK = {
+    pilates: { easy: 1.8, right: 2.8, hard: 4.5 }, mobility: { easy: 2.0, right: 2.5, hard: 3.5 },
+    stretch: { easy: 1.8, right: 2.3, hard: 3.0 }, heavy: { easy: 3.5, right: 5.0, hard: 6.0 },
+    kb: { easy: 5.0, right: 7.5, hard: 9.0 }
+  };
+  var REC_MIN_CAP = 60, LIFT_MIN_CAP = 60, CAL_DAYS = 120, CAL_K = 3;
+  function walkBook(s) {                         /* Compendium walking rows by pace; no distance = his usual pace */
+    var mi = +s.distanceMi || 0, h = (+s.durationSec || 0) / 3600, mph = (mi > 0 && h > 0) ? mi / h : 2.5;
+    return mph < 2.5 ? 2.8 : mph < 2.8 ? 3.0 : mph < 3.5 ? 3.8 : mph < 4.0 ? 4.8 : 5.5;
+  }
+  function kindOf(s) {
+    if (!s) return null;
+    if (s.type === "recovery") return BOOK[s.rec] ? s.rec : "mobility";
+    if (s.type === "lift") return /^kb/.test(String(s.focus || "")) ? "kb" : "heavy";
+    if (s.type === "run") return "run";
+    var a = String(s.activity || "");
+    if (/run|jog/i.test(a)) return "run";
+    if (/walk|hike/i.test(a)) return "walk";
+    return "other";
+  }
+  function feelOf(s) {
+    var f = String((s && (s.feel || s.rpe)) || "").toLowerCase();
+    return f === "easy" ? "easy" : (f === "hard" || f === "tough") ? "hard" : (f === "right" || f === "normal" || f === "ok") ? "right" : null;
+  }
+  function minsOf(s, kind) {
+    var m = (+s.durationSec || 0) / 60;
+    if (!(m > 0)) return 0;
+    if (kind === "heavy" || kind === "kb") return Math.min(m, LIFT_MIN_CAP);
+    if (BOOK[kind]) return Math.min(m, REC_MIN_CAP);
+    return m;
+  }
+  function measured(s, kind) {                   /* the Watch's MET, only when it is believable for what he did */
+    var met = +s.met, m = (+s.durationSec || 0) / 60;
+    if (!(met >= 1.2 && met <= 12) || m < 5 || m > 360) return null;
+    if ((kind === "pilates" || kind === "mobility" || kind === "stretch") && met > 7) return null;
+    if (kind === "walk" && met > 7) return null;
+    return met;
+  }
+  function defaultFeel(kind, hist) {             /* his own most common answer for this kind, else "right" */
+    var c = { easy: 0, right: 0, hard: 0 }, n = 0;
+    for (var i = hist.length - 1; i >= 0 && n < 8; i--) { var h = hist[i]; if (kindOf(h) !== kind) continue; var f = feelOf(h); if (f) { c[f]++; n++; } }
+    if (n < 3) return "right";
+    return c.hard > c.right && c.hard >= c.easy ? "hard" : c.easy > c.right && c.easy > c.hard ? "easy" : "right";
+  }
+  function bookOf(s, kind, hist) {
+    if (kind === "walk") return walkBook(s);
+    var b = BOOK[kind]; if (!b) return null;
+    return b[feelOf(s) || defaultFeel(kind, hist || [])];
+  }
+  function calibration(kind, sessions, today) {  /* his measured / book ratio, shrunk toward 1 */
+    var from = add(today, -CAL_DAYS), sum = 0, n = 0, list = (sessions || []).filter(function (x) { return x && x.date; });
+    list.forEach(function (x) {
+      if (x.date < from || x.date > today || kindOf(x) !== kind) return;
+      var m = measured(x, kind), b = bookOf(x, kind, list); if (!m || !b) return;
+      sum += Math.log(m / b); n++;
+    });
+    var r = Math.exp(sum / (n + CAL_K));
+    return { r: Math.max(0.6, Math.min(1.6, r)), n: n };
+  }
+  function metOf(s, sessions, today, calMemo) {
+    var kind = kindOf(s), m = measured(s, kind);
+    if (m) return { met: m, src: "watch", kind: kind };
+    var b = bookOf(s, kind, sessions); if (!b) return { met: null, src: null, kind: kind };
+    var key = kind, cal = calMemo && calMemo[key];
+    if (!cal) { cal = calibration(kind, sessions, today || s.date); if (calMemo) calMemo[key] = cal; }
+    return { met: Math.round(b * cal.r * 100) / 100, src: cal.n ? "you" : "book", kind: kind, n: cal.n };
+  }
+  function xpOf(s, sessions, today, calMemo) {
+    var mt = metOf(s, sessions, today, calMemo), mins = minsOf(s, mt.kind);
+    if (!mt.met || !(mins > 0)) return { xp: 0, met: mt.met, src: mt.src, mins: mins, kind: mt.kind };
+    return { xp: Math.max(0, Math.round((mt.met - 1) * mins / 6)), met: mt.met, src: mt.src, mins: Math.round(mins * 10) / 10, kind: mt.kind };
+  }
+  function recQualifies(s, sessions, today, calMemo) {   /* a recovery session that was real work: 25+ min at 3+ METs */
+    if (!s || s.type !== "recovery") return false;
+    if (((+s.durationSec || 0) / 60) < 25) return false;
+    var kind = kindOf(s), m = measured(s, kind);
+    if (m) return m >= 3.0;                       /* the Watch says whether it was moderate work */
+    var f = feelOf(s);                            /* no reading: his tap decides, as he ruled */
+    return kind === "pilates" ? (f === "right" || f === "hard") : f === "hard";
+  }
+  var SCORE = { BOOK: BOOK, kindOf: kindOf, feelOf: feelOf, defaultFeel: defaultFeel, measured: measured, calibration: calibration, metOf: metOf, xpOf: xpOf, recQualifies: recQualifies, walkBook: walkBook };
+  var API = { score: SCORE, build: build, TPL: TPL, TPL_NAMES: TPL_NAMES, START: START, WEEK0: WEEK0, monOf: monOf, add: add, dow: dow, focusKind: focusKind, KIND_NAME: KIND_NAME, REC_NAME: REC_NAME };
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.OngoPlan = API;
 })(window);
 
@@ -5956,11 +6052,12 @@ function r18SaveAdapt(a){var m=(S.weekMoves&&typeof S.weekMoves==="object")?S.we
   S.weekMoves={wk:m.wk||planWeekKeys()[0],map:{},adapt:a,at:Date.now()};R18.memo=null;save();}
 function r18IsRun(s){return s&&s.type==="run"&&((+s.distanceMi||0)>0||(+s.durationSec||0)>=300);}
 function r18Plan(){var ss=S.sessions||[],l=ss[ss.length-1]||{},m=S.weekMoves||{};
-  var k=[TODAY,ss.length,l.id||"",l.date||"",JSON.stringify(S.override||{}).length,m.at||0,(PLAN_CACHE&&PLAN_CACHE.generated)||""].join("|");
+  var k=[TODAY,ss.length,l.id||"",l.date||"",JSON.stringify(S.override||{}).length,m.at||0,r19Sig(),(PLAN_CACHE&&PLAN_CACHE.generated)||""].join("|");
   if(R18.memo&&R18.key===k)return R18.memo;
   R18.memo=OngoPlan.build({today:TODAY,sessions:ss,override:S.override||{},adapt:r18Adapt(),nrc:R18_NRC,
     rawDay:function(d){return (PLAN_CACHE&&PLAN_CACHE.days&&PLAN_CACHE.days[d])||null;},
-    isRun:r18IsRun,isLift:function(s){return s&&s.type==="lift"&&!liftDraftEmpty(s);},focusOf:function(s){return sessFocus(s);}});
+    isRun:r18IsRun,isLift:function(s){return s&&s.type==="lift"&&!liftDraftEmpty(s);},focusOf:function(s){return sessFocus(s);},
+    recStrength:function(s){return s&&s.type==="recovery"&&OngoPlan.score.recQualifies(r19Merged(s),S.sessions||[],TODAY,r19Cal());}});
   R18.key=k;return R18.memo;}
 function r18On(){return !!(PLAN_CACHE&&PLAN_CACHE.adaptive===true);}
 var r18RawV289=planDayRaw;
@@ -6012,7 +6109,7 @@ var R18_REC_TRACK={mobility:"mobility",stretch:"recovery",pilates:"pilates"};
 function r18RecName(x){return (OngoPlan.REC_NAME&&OngoPlan.REC_NAME[x])||capF(x);}
 function r18RecIc(x){var t=R18_REC_TRACK[x];return (t&&typeof S29_IC!=="undefined"&&S29_IC[t])||R17_IC.walk||R18_IC.walk;}
 function r18RecLesson(x){var t=R18_REC_TRACK[x];if(!t)return null;var l=ladderList(t);return l.length?l[ladderPos(t)%l.length]:null;}
-function r18RecDone(k,x){if(x==="walk")return (S.sessions||[]).some(function(s){return s&&s.date===k&&s.type==="activity"&&/walk/i.test(s.activity||"walk");});
+function r18RecDone(k,x){if(x!=="walk"&&r19RecOn(k).some(function(r){return r.rec===x;}))return true;if(x==="walk")return (S.sessions||[]).some(function(s){return s&&s.date===k&&s.type==="activity"&&/walk/i.test(s.activity||"walk");});
   var t=R18_REC_TRACK[x],vd=((S.progress||{}).vdone)||{};return Object.keys(vd).some(function(id){var v=vd[id]===k?vidById(id):null;return !!(v&&v.c===t);});}
 function r18RecGo(x){var v=r18RecLesson(x);if(v)sessionVidSheet(v.id);else logSheet();}
 function r18Kind(r){return r.rec?"rec":r.run?"run":(/^heavy|^other/.test(r.t))?"heavy":"kb";}
@@ -6112,6 +6209,116 @@ var r18TdWeekV292=td28Week;td28Week=function(){var rows=r18TdWeekV292();if(!r18O
     if(!rows.some(function(r){return r.k===k;}))rows.push({k:k,di:di,kind:"open",extra:1,name:k<TODAY?"Rest":"Open",done:false,st:"rest"});});
   rows.forEach(function(r,i){r._i=i;});rows.sort(function(a,b){return a.k<b.k?-1:a.k>b.k?1:a._i-b._i;});return rows;};
 var r18RowV292=td28RowHTML;td28RowHTML=function(r,i,first){var h=r18RowV292(r,i,first);if(r.kind==="open")h=h.replace('class="trow','class="trow r18open'+(r.k<TODAY?' past':''));return h;};
+
+var R19={cal:null,calDay:null,calKey:"",open:{}};
+var R19_TRACK={mobility:"mobility",recovery:"stretch",pilates:"pilates"};
+function r19Sig(){var n=0,f="";(S.sessions||[]).forEach(function(x){if(x&&x.type==="recovery"){n++;f+=(x.feel||"-")[0];}});return n+f;}
+function r19Cal(){var k=TODAY+"|"+(S.sessions||[]).length+"|"+r19Sig();if(R19.cal&&R19.calKey===k)return R19.cal;R19.calKey=k;R19.cal={};return R19.cal;}
+function r19RecOn(k){var all=(S.sessions||[]).filter(function(x){return x&&x.type==="recovery"&&x.date===k;});
+  var dev=all.filter(function(x){return /apple health/i.test(x.notes||"");}),man=all.filter(function(x){return !/apple health/i.test(x.notes||"");}),out=[],used={};
+  dev.forEach(function(d){var m=man.filter(function(x){return !used[x.id]&&(x.rec===d.rec||(x.rec!=="pilates"&&d.rec!=="pilates"));})[0];
+    if(m){used[m.id]=1;out.push(Object.assign({},d,{feel:m.feel||d.feel,lesson:m.lesson,rec:m.rec,_ids:[d.id,m.id]}));}else out.push(d);});
+  man.forEach(function(x){if(!used[x.id])out.push(x);});return out;}
+function r19Merged(s){var r=r19RecOn(s.date);for(var i=0;i<r.length;i++){if(r[i].id===s.id||(r[i]._ids&&r[i]._ids.indexOf(s.id)>=0))return r[i];}return s;}
+function r19Score(s){return OngoPlan.score.xpOf(s,S.sessions||[],TODAY,r19Cal());}
+xpLedger=function(){
+  if(_xpMemo&&_xpMemo.day===TODAY&&_xpMemo.sig===r19Sig())return _xpMemo;
+  var ses=(S.sessions||[]).filter(function(s){return s&&s.date&&s.date<=TODAY&&s.type!=="recovery";}).slice()
+    .sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:((a.startedAt||0)-(b.startedAt||0));});
+  var lift={},card={},best={},longest={},lastLift=null,lastBout=null;
+  var isBack=function(prev,k){return !!prev&&prev<k&&(daysBetween(prev,k)-1)>=XP_COMEBACK_QUIET;};
+  ses.forEach(function(s){
+    if(s.type==="lift"){
+      var sets=0,up=[];
+      (s.entries||[]).forEach(function(e){var top=null;
+        (e.sets||[]).forEach(function(x){if(!x||!x.completed)return;var r=+x.reps||0;if(r<=0)return;sets++;
+          var w=+x.weightLb||0;if(!top||w>top.w||(w===top.w&&r>top.r))top={w:w,r:r};});
+        if(!top||!e.exerciseId)return;
+        var b=best[e.exerciseId],beat=!b||top.w>b.w||(top.w===b.w&&top.r>b.r);
+        if(b&&beat)up.push(e.exerciseId);if(beat)best[e.exerciseId]={w:top.w,r:top.r,date:s.date};});
+      if(!sets)return;
+      var back=isBack(lastLift,s.date);lastLift=s.date;
+      if(s.date<XP_EPOCH)return;
+      var sc=r19Score(s),base=sc.mins>0&&sc.met?sc.xp:sets;
+      var xp=(base+XP_UP*up.length)*(back?XP_COMEBACK_MULT:1);
+      var o=lift[s.date]||(lift[s.date]={xp:0,sets:0,ups:0,items:[]});
+      o.xp+=xp;o.sets+=sets;o.ups+=up.length;o.items.push({s:s,sets:sets,ups:up.length,up:up,xp:xp,back:back,met:sc.met,src:sc.src,mins:sc.mins});
+    }else if(s.type==="run"||s.type==="activity"){
+      var mins=(+s.durationSec||0)/60;if(!(mins>0))return;
+      var k=xpCardioKind(s),hist=longest[k]||(longest[k]=[]),c90=dayFromKey(s.date);c90.setDate(c90.getDate()-XP_CARDIO_BEST_DAYS);var c90k=keyOf(c90);
+      var prev=0;hist.forEach(function(h){if(h.date>=c90k&&h.date<s.date&&h.mins>prev)prev=h.mins;});
+      var upc=(prev>0&&mins>prev)?1:0;hist.push({date:s.date,mins:mins});
+      var back2=isBack(lastBout,s.date);lastBout=s.date;
+      if(s.date<XP_EPOCH)return;
+      var sc2=k==="walk"?r19Score(s):null,b2=sc2&&sc2.met?sc2.xp:Math.round(mins*(k==="run"?1/1.5:1/3));
+      var xp2=(b2+XP_UP*upc)*(back2?XP_COMEBACK_MULT:1);
+      var o2=card[s.date]||(card[s.date]={xp:0,ups:0,stepXP:0,items:[]});
+      o2.xp+=xp2;o2.ups+=upc;o2.items.push({s:s,kind:k,mins:mins,ups:upc,xp:xp2,back:back2,met:sc2&&sc2.met,src:sc2&&sc2.src});
+    }
+  });
+  var rd={};(S.sessions||[]).forEach(function(x){if(x&&x.type==="recovery"&&x.date>=XP_EPOCH&&x.date<=TODAY)rd[x.date]=1;});
+  Object.keys(rd).forEach(function(k){r19RecOn(k).forEach(function(r){var sc=r19Score(r);if(!sc.xp)return;
+    var o=lift[k]||(lift[k]={xp:0,sets:0,ups:0,items:[]});o.xp+=sc.xp;
+    o.items.push({s:{focus:r18RecName(r.rec),date:k,id:r.id},rec:r.rec,sets:0,ups:0,xp:sc.xp,back:false,met:sc.met,src:sc.src,mins:sc.mins});});});
+  var boutMi={};(S.sessions||[]).forEach(function(x){if(x&&x.date&&(x.type==="run"||x.type==="activity"))boutMi[x.date]=(boutMi[x.date]||0)+(+x.distanceMi||0);});
+  Object.keys(S.steps||{}).forEach(function(k){
+    if(k<XP_EPOCH||k>TODAY)return;var v=S.steps[k];if(v&&typeof v==="object")v=v.n||v.steps||v.v||0;v=+v||0;
+    if(boutMi[k])v-=boutMi[k]*STEPS_PER_MILE;
+    var sx=Math.min(XP_STEP_CAP,Math.max(0,Math.floor((v-XP_STEP_FLOOR)/XP_STEP_PER)));if(!sx)return;
+    var o=card[k]||(card[k]={xp:0,ups:0,stepXP:0,items:[]});o.stepXP=sx;o.xp+=sx;o.steps=v;});
+  function walk(map){var out=[],bank=0,last=null,d=dayFromKey(XP_EPOCH);
+    for(var guard=0;guard<4000;guard++){var k=keyOf(d);if(k>TODAY)break;
+      var x=map[k],gain=x?x.xp:0;bank+=gain;if(x&&x.items&&x.items.length)last=k;
+      var L=xpLevelOf(bank),quiet=last?daysBetween(last,k):null;
+      out.push({date:k,bank:bank,gain:gain,lvl:L.lvl,frac:L.frac,into:L.into,need:L.need,quiet:quiet,fl:L.lvl+L.frac});d.setDate(d.getDate()+1);}
+    return out;}
+  return (_xpMemo={day:TODAY,sig:r19Sig(),lift:{map:lift,series:walk(lift),last:lastLift},cardio:{map:card,series:walk(card),last:lastBout},best:best,longest:longest});};
+var r19VDoneV293=toggleVDone;toggleVDone=function(id,btn){var r=r19VDoneV293.apply(this,arguments);try{r19LessonSync(id);}catch(e){}return r;};
+function r19LessonMins(v,tr){var m=+vidMins(v)||0;if(m>0)return {m:m,src:"clip"};
+  var t0=R19.open[v.id],el=t0?(Date.now()-t0)/60000:0;if(el>=5&&el<=90)return {m:Math.round(el),src:"timed"};
+  var mine=(S.sessions||[]).filter(function(x){return x&&x.type==="recovery"&&x.rec===tr&&x.durationSec>0&&x.minSrc!=="guess";}).map(function(x){return x.durationSec/60;}).sort(function(a,b){return a-b;});
+  if(mine.length)return {m:Math.round(mine[Math.floor(mine.length/2)]),src:"yours"};return {m:20,src:"guess"};}
+function r19Min(id,d){var s=(S.sessions||[]).filter(function(x){return x.id===r19LessonId(id);})[0];if(!s)return;
+  var m=Math.max(5,Math.min(120,Math.round(s.durationSec/60)+d));s.durationSec=m*60;s.minSrc="his";_xpMemo=null;R18.memo=null;save();
+  var row=document.getElementById("r19feel");if(row)row.outerHTML=r19FeelHTML(id);}
+function r19LessonId(id){return TODAY+"-rec-"+id;}
+function r19LessonSync(id){var v=vidById(id),tr=v&&R19_TRACK[v.c];if(!tr)return;var sid=r19LessonId(id),i,at=-1;
+  for(i=0;i<(S.sessions||[]).length;i++)if(S.sessions[i].id===sid){at=i;break;}
+  if(vDone(id)){if(at<0){var mm=r19LessonMins(v,tr);S.sessions.push({id:sid,date:TODAY,type:"recovery",rec:tr,activity:r18RecName(tr),lesson:id,durationSec:Math.round(mm.m*60),minSrc:mm.src,notes:""});untomb(sid);}}
+  else if(at>=0){S.sessions.splice(at,1);tomb(sid);}
+  _xpMemo=null;R18.memo=null;save();}
+function r19Feel(id,f){var sid=r19LessonId(id),s=(S.sessions||[]).filter(function(x){return x.id===sid;})[0];
+  if(!s){if(!vDone(id))r17MarkDone(id);s=(S.sessions||[]).filter(function(x){return x.id===sid;})[0];}
+  if(!s)return;s.feel=s.feel===f?null:f;if(!s.feel)delete s.feel;_xpMemo=null;R18.memo=null;save();try{haptic();}catch(e){}
+  var row=document.getElementById("r19feel");if(row)row.outerHTML=r19FeelHTML(id);}
+function r19FeelHTML(id){var v=vidById(id),tr=v&&R19_TRACK[v.c];if(!tr)return "";
+  var s=(S.sessions||[]).filter(function(x){return x.id===r19LessonId(id);})[0],cur=s&&s.feel,sc=s?r19Score(r19Merged(s)):null;
+  var def=OngoPlan.score.defaultFeel(tr,(S.sessions||[]).filter(function(x){return x.type==="recovery";}));
+  return '<div class="r19feel" id="r19feel"><span class="r19fq">How hard was it?</span><div class="r19fs">'+["easy","right","hard"].map(function(f){
+      return '<button class="r19f'+(cur===f?' on':(!cur&&f===def&&s?' def':''))+'" onclick="r19Feel(\''+p30E(id)+'\',\''+f+'\')" aria-pressed="'+(cur===f)+'">'+({easy:"Easy",right:"Right",hard:"Hard"})[f]+'</button>';}).join("")+'</div>'+
+    (s?'<div class="r19mn"><button onclick="r19Min(\''+p30E(id)+'\',-5)" aria-label="Five minutes less">−</button><span class="num">'+Math.round(s.durationSec/60)+' min'+(s.minSrc==="guess"?' (estimate)':'')+'</span><button onclick="r19Min(\''+p30E(id)+'\',5)" aria-label="Five minutes more">+</button></div>':'')+
+    (sc&&sc.xp?'<span class="r19fx num">+'+sc.xp+' XP'+(sc.src==="watch"?' · Watch':sc.src==="you"?' · tuned to you':'')+'</span>':'')+'</div>';}
+var r19LessonV293=P30_R.lesson;P30_R.lesson=function(a){var h=r19LessonV293.apply(this,arguments),v=vidById(a&&a.id);
+  if(!v||!R19_TRACK[v.c])return h;if(!R19.open[v.id]||Date.now()-R19.open[v.id]>3*3600000)R19.open[v.id]=Date.now();var i=h.indexOf('id="r17md"');if(i<0)return h;var j=h.indexOf('</button>',i);if(j<0)return h;j+=9;
+  return h.slice(0,j)+r19FeelHTML(v.id)+h.slice(j);};
+var r19MarkV293=r17MarkDone;r17MarkDone=function(id){r19MarkV293.apply(this,arguments);var row=document.getElementById("r19feel");if(row)row.outerHTML=r19FeelHTML(id);};
+var r19TdWeekV293=td28Week;td28Week=function(){var rows=r19TdWeekV293();if(!r18On())return rows;
+  planWeekKeys().forEach(function(k,di){if(k>TODAY)return;var planned={};rows.forEach(function(r){if(r.k===k&&r.kind==="rec"&&r.done)planned[r.rec]=1;});
+    r19RecOn(k).forEach(function(r){if(planned[r.rec]){delete planned[r.rec];return;}
+      rows.push({k:k,di:di,kind:"rec",rec:r.rec,extra:1,name:r18RecName(r.rec),done:true,st:"done",_i:900});});});
+  rows=rows.filter(function(r){return !(r.kind==="open"&&rows.some(function(x){return x!==r&&x.k===r.k&&x.kind!=="open";}));});
+  rows.sort(function(a,b){return a.k<b.k?-1:a.k>b.k?1:(a._i||0)-(b._i||0);});return rows;};
+
+function r19TabWeek(kind){var all=td28Week();TD_ROWS=all;
+  var ks=planWeekKeys(),a=dayFromKey(ks[0]),b=dayFromKey(ks[6]),mo=function(d){return d.toLocaleDateString(undefined,{month:"short"});};
+  var span=mo(a)+" "+a.getDate()+" – "+(mo(a)===mo(b)?"":mo(b)+" ")+b.getDate();
+  var mine=function(r){if(kind==="lift")return r.kind==="lift"||(r.kind==="rec"&&r.rec!=="walk");return r.kind==="cardio"||(r.kind==="rec"&&r.rec==="walk");};
+  var rows="";all.forEach(function(r,i){if(mine(r))rows+=td28RowHTML(r,i,true);});
+  if(!rows)rows='<div class="r19none">Nothing '+(kind==="lift"?"strength":"cardio")+' planned this week yet.</div>';
+  return '<div class="tgl tsec s29card r19tw" id="s29week"><button class="tgh r18wh" onclick="weekPage()" aria-label="Plan this week"><b>This week</b><span class="num r18wd">'+span+'</span><span class="r18cta">'+R18_IC.cal+'Plan week</span></button>'+
+    rows+'<button class="ttbtn" onclick="logSheet()">Log activity</button></div>';}
+var r19WkLiftV293=s29WeekLifts;s29WeekLifts=function(rows){return r18On()?r19TabWeek("lift"):r19WkLiftV293.apply(this,arguments);};
+var r19WkCardV293=s29WeekCardio;s29WeekCardio=function(){return r18On()?r19TabWeek("cardio"):r19WkCardV293.apply(this,arguments);};
 
 function renderLiftV282(){
   refreshDate();
@@ -10174,7 +10381,7 @@ function levelMechanicsHTML(kind,L){
   var rc=xpRecent(kind,3).map(function(r){var it=r.it,s=it.s||{};
     var what=isLift?(s.focus?capF(s.focus):"Lift"):((it.kind==="run"?"Run ":"Walk ")+mmss(Math.round((+it.mins||0)*60)));
     return '<div class="lxr"><span class="lxw">'+esc(what)+'</span><span class="lxd">'+esc(lxWhen(r.date))+(it.ups?' &middot; '+it.ups+' up'+(it.ups===1?'':'s'):'')+(it.back?' &middot; \u00d72':'')+'</span><b class="num'+((it.ups||it.back)?' up':'')+'">+'+it.xp+'</b></div>';}).join("");
-  var rule=(isLift?"1 XP a set · 5 more for beating a best":"1 XP per 3 min walking, 90 s running · 5 for a new longest · steps count")+" · double after 10 quiet days";
+  var rule=(isLift?"XP by time and effort, from your Watch when it has a reading · recovery counts · 5 more for beating a best":"Walks by time and pace · 1 XP per 90 s running · 5 for a new longest · steps count")+" · double after 10 quiet days";
   return '<div class="lmech">'+rows+'</div>'+(rc?'<div class="lxlist">'+rc+'</div>':'')+'<div class="lxrule">'+rule+'</div>';
 }
 
