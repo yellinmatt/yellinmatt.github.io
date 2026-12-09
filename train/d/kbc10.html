@@ -410,6 +410,32 @@ body.dragmode{touch-action:none;overscroll-behavior:none}
 
 .sline .pzt{margin-left:8px;color:var(--accent,#FF5C3A);font-weight:600}
 .sr.endrow span:first-child{color:var(--accent,#FF5C3A);font-weight:600}
+
+.sheet .sx{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.1);color:var(--sub);z-index:2}
+.sheet .sx svg{width:16px;height:16px}
+.sheet .sx:active{transform:scale(.92)}
+.sheet h3{padding-right:44px}
+.sheet .ssub{font-size:15px;line-height:20px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--sub);margin:4px 0 14px}
+.sheet .slab{font-size:13px;line-height:18px;font-weight:600;color:var(--sub);margin:18px 4px 6px}
+.sheet .srs+.srs{margin-top:12px}
+.sheet .ogrp{background:rgba(255,255,255,.06);border-radius:22px;padding:0 16px;box-shadow:inset 0 .5px 0 rgba(255,255,255,.14),inset 0 0 0 .5px rgba(255,255,255,.08)}
+.sheet .ogrp .optrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:12px 0;border-bottom:.5px solid var(--line)}
+.sheet .ogrp .optrow:last-child{border-bottom:0}
+.sheet .ogrp .optrow .v svg{width:18px;height:18px;color:var(--sub)}
+.sheet .libq{margin-top:4px}
+.sheet .tlink{display:block;width:100%;min-height:44px;margin-top:6px;color:var(--sub);font-size:16px;font-weight:500;text-align:center}
+.ned2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 6px}
+.ned2.one{grid-template-columns:1fr}
+.ncol{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"v v" "m p";align-items:center;justify-items:center;gap:12px 10px;padding:18px 14px 14px;border-radius:22px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.08);transition:box-shadow .15s}
+.ncol.on{box-shadow:inset 0 0 0 1.5px var(--accent,#FF5C3A)}
+.ncol .nbt{width:52px;height:52px;border-radius:26px;background:rgba(255,255,255,.1);font-size:26px;font-weight:600;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+.ncol .nbt:active{transform:scale(.92);background:rgba(255,255,255,.16)}
+.ncol .nval{grid-area:v;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ncol .nbt[data-d="-1"]{grid-area:m;justify-self:end}.ncol .nbt[data-d="1"]{grid-area:p;justify-self:start}
+.ncol .nval b{font-size:52px;line-height:56px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ncol .nval span{font-size:14px;line-height:18px;color:var(--sub)}
+.ned2.one .ncol .nval b{font-size:64px;line-height:68px}
+.sur.nd span{color:var(--sub)}
 </style>
 <script>
 function today(){var d=new Date(),p=function(n){return (n<10?"0":"")+n;};
@@ -521,7 +547,7 @@ function openSheet(html){
   sheetReset();
   document.getElementById("scrim").classList.add("on");
   var old=document.getElementById("sheet"), s=old.cloneNode(false); old.parentNode.replaceChild(s,old);
-  s.innerHTML='<div class="grab"></div>'+html; s.classList.add("on");
+  s.innerHTML='<div class="grab"></div><button class="sx" type="button" onclick="closeSheet()" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>'+html; s.classList.add("on");
   if(!was)sheetIn(s); sheetDrag(s);
 }
 var SHEET_OUT=null,SHEET_EASE="cubic-bezier(.32,.72,0,1)";
@@ -668,8 +694,15 @@ function orderFrom(rows,wk,rN){return servedRows(rows,wk).map(function(m){
     upTo:(m.upTo&&m.upTo<rN)?m.upTo:null, start:START[id]||0,
     ladder:ladderE(l.e), band:l.e==="band", bw:!!l.bw, unit:l.u||"reps",
     w:t&&t.lb!=null?t.lb:0, fixed:!!(t&&t.lb!=null), bandUp:!!(t&&t.bandUp)};});}
-function altsFor(ids){var out={};ids.forEach(function(id){var p=libOf(id).p;
-  out[id]=Object.keys(LIBM).filter(function(k){return k!==id&&p&&LIBM[k].p===p;}).map(altOf);});return out;}
+function altRank(id,k){var a=libOf(id),b=LIBM[k],calf=/calf/i,sc=0;
+  if(b.e===a.e)sc+=4;if(calf.test(a.n)!==calf.test(b.n))sc-=9;
+  var wa=a.n.toLowerCase().split(/[^a-z]+/).filter(function(w){return w.length>2;});
+  wa.forEach(function(w){if(b.n.toLowerCase().indexOf(w)>=0)sc+=2;});return sc;}
+function altsFor(ids){var out={};ids.forEach(function(id){var p=libOf(id).p,seen={};seen[altSig(id)]=1;
+  out[id]=Object.keys(LIBM).filter(function(k){return k!==id&&p&&LIBM[k].p===p&&altRank(id,k)>-5;})
+    .sort(function(x,y){return altRank(id,y)-altRank(id,x)||(LIBM[x].n<LIBM[y].n?-1:1);})
+    .filter(function(k){var s=altSig(k);if(seen[s])return false;seen[s]=1;return true;}).slice(0,12).map(altOf);});return out;}
+function altSig(k){return LIBM[k].n.toLowerCase().replace(/kettlebell/g,"kb").replace(/dumbbell/g,"db").replace(/[^a-z ]/g," ").split(" ").filter(Boolean).sort().join(" ");}
 function altOf(k){var l=LIBM[k];return {exId:k,name:l.n,cue:l.c,bw:l.bw,unit:l.u,band:l.e==="band",vid:l.v,ladder:ladderE(l.e)};}
 function searchLib(q,skip){q=(q||"").toLowerCase().trim();if(!q)return [];var ws=q.split(/\s+/).filter(Boolean);
   return Object.keys(LIBM).filter(function(k){if(skip&&skip[k])return false;var l=LIBM[k],h=(l.n+" "+l.p+" "+l.e+" "+k).toLowerCase();
@@ -694,7 +727,7 @@ var WARM=[{"id":"pogo","n":"Pogo jumps","d":20,"u":"reps","x":"","h":["Stay tall
 var TITLE_N="Floor · 10 min", TITLE_SUB="";
 var OPEN={};
 
-var BUILD="1796847668370";   /* round 17: one stamp per build, so a length switched in place keeps its restore rule */
+var BUILD="1796858710019";   /* round 17: one stamp per build, so a length switched in place keeps its restore rule */
 var DB_LADDER=[5,7.5,10,12.5,15,17.5,20,22.5,25,30,35,40,45,50,52.5], KB_LADDER=[8,12,20,25,35,40];
 function ladderOf(o){return o.ladder==="kb"?KB_LADDER:(o.ladder==="db"?DB_LADDER:null);}
 function stepLoad(o,w,dir){var L=ladderOf(o);if(!L)return Math.max(0,w+dir);
@@ -890,29 +923,35 @@ document.addEventListener("pointerdown",function(ev){
 },true);
 
 function numSheet(r,si,what){
-  var o=C(r,si), isLoad=(what==="load");
-  if(W.done[rkey(r,si)]){openSheet('<h3>'+esc(o.name)+'</h3><div class="ssub">Locked at '+(o.w>0?o.w+' lb × ':'')+o.reps+'</div><button class="sheet-cta ghost" onclick="closeSheet()">OK</button>');return;}
-  if(isLoad&&o.band){openSheet('<h3>'+esc(o.name)+'</h3><div class="ssub">Band movements progress by a heavier band or a shorter anchor, not by pounds.</div><button class="sheet-cta ghost" onclick="closeSheet()">Done</button>');return;}
-  var val=function(){return isLoad?(o.w>0?o.w:"BW"):o.reps;};
-  var later=0;for(var q=r+1;q<W.rN;q++)if(slotIn(q,si)&&!W.done[rkey(q,si)])later++;
-  openSheet('<h3>'+esc(o.name)+'</h3><div class="ssub">Round '+(r+1)+(later?' to '+(r+1+later):'')+'</div>'+
-    '<div class="nedit"><button data-d="-1" aria-label="Less">&minus;</button>'+
-    '<span class="nv" id="nv">'+val()+'<span class="nu">'+(isLoad?(o.w>0?"lb":""):(o.unit==="s"?"s":"reps"))+'</span></span>'+
-    '<button data-d="1" aria-label="More">+</button></div>'+
-    '<div class="ntype"><input id="nvin" type="text" inputmode="decimal" autocomplete="off" placeholder="Or type '+(isLoad?'pounds':(o.unit==="s"?'seconds':'reps'))+'" aria-label="Type a number"></div>'+
+  var o=C(r,si);
+  if(W.done[rkey(r,si)]){openSheet('<h3>'+esc(o.name)+'</h3><div class="ssub">Done at '+(o.w>0?o.w+' lb × ':'')+o.reps+(o.unit==="s"?" s":" reps")+'. A done set stays as you did it.</div>');return;}
+  var hasLoad=!o.band&&(o.w>0||!!o.ladder),later=0;for(var q=r+1;q<W.rN;q++)if(slotIn(q,si)&&!W.done[rkey(q,si)])later++;
+  var focus=(what==="load"&&hasLoad)?"load":"reps";
+  var scope=later?'Changes rounds '+(r+1)+' to '+(r+1+later)+'. Done sets stay.':'Changes round '+(r+1)+'.';
+  var col=function(k){var isL=k==="load",v=isL?(o.w>0?o.w:"BW"):(o.unit==="s"?o.reps:o.reps),u=isL?(o.w>0?"lb":""):(o.unit==="s"?"s":"reps");
+    return '<div class="ncol'+(focus===k?' on':'')+'" data-col="'+k+'"><button class="nbt" data-k="'+k+'" data-d="-1" aria-label="'+(isL?"One pound less":"One less")+'">&minus;</button>'+
+      '<button class="nval" data-type="'+k+'" aria-label="Type '+(isL?"pounds":(o.unit==="s"?"seconds":"reps"))+'"><b id="nv-'+k+'">'+v+'</b><span id="nu-'+k+'">'+u+'</span></button>'+
+      '<button class="nbt" data-k="'+k+'" data-d="1" aria-label="'+(isL?"One pound more":"One more")+'">+</button></div>';};
+  openSheet('<h3>'+esc(o.name)+'</h3><div class="ssub">'+scope+'</div>'+
+    '<div class="ned2'+(hasLoad?'':' one')+'">'+(hasLoad?col("load"):'')+col("reps")+'</div>'+
+    (o.band?'<div class="ssub">Band moves progress by a heavier band or a shorter anchor, not pounds.</div>':'')+
+    '<div class="ntype"><input id="nvin" type="text" inputmode="decimal" autocomplete="off" placeholder="Type '+(focus==="load"?"pounds":(o.unit==="s"?"seconds":"reps"))+'" aria-label="Type a number"></div>'+
     '<button class="sheet-cta" onclick="closeSheet()">Done</button>');
-  var nvin=document.getElementById("nvin");
-  if(nvin)nvin.addEventListener("change",function(){var v=typedNum(nvin.value,isLoad);if(v==null){nvin.value="";return;}
-    forward(r,si,function(c){if(isLoad)c.w=v;else c.reps=v;});
-    var nvEl=document.getElementById("nv"); nvEl.firstChild.nodeValue=val();
-    if(isLoad) nvEl.lastChild.textContent=o.w>0?"lb":""; nvin.value=""; render();});
-  document.getElementById("sheet").addEventListener("click",function(ev){
-    var b=ev.target.closest("[data-d]");if(!b)return; var d=+b.getAttribute("data-d");
-    var nv=isLoad?nudgeLoad(o.w,d):nudgeReps(o.reps,d,o.unit);
-    forward(r,si,function(c){if(isLoad)c.w=nv;else c.reps=nv;});
-    var nvEl=document.getElementById("nv"); nvEl.firstChild.nodeValue=val();
-    if(isLoad) nvEl.lastChild.textContent=o.w>0?"lb":""; render();
-  });
+  var sh=document.getElementById("sheet"),nvin=document.getElementById("nvin");
+  var paint=function(){var c=C(r,si);var a=document.getElementById("nv-load"),b=document.getElementById("nv-reps");
+    if(a){a.textContent=c.w>0?c.w:"BW";document.getElementById("nu-load").textContent=c.w>0?"lb":"";}if(b)b.textContent=c.reps;};
+  var setFocus=function(k){focus=k;[].forEach.call(sh.querySelectorAll(".ncol"),function(e){e.classList.toggle("on",e.getAttribute("data-col")===k);});
+    if(nvin)nvin.placeholder="Type "+(k==="load"?"pounds":(o.unit==="s"?"seconds":"reps"));};
+  var step=function(k,d){var c=C(r,si),nv=k==="load"?nudgeLoad(c.w,d):nudgeReps(c.reps,d,c.unit);
+    forward(r,si,function(x){if(k==="load")x.w=nv;else x.reps=nv;});paint();render();};
+  if(nvin)nvin.addEventListener("change",function(){var isL=focus==="load",v=typedNum(nvin.value,isL);if(v==null){nvin.value="";return;}
+    forward(r,si,function(c){if(isL)c.w=v;else c.reps=v;});nvin.value="";paint();render();});
+  var rep=null,stop=function(){if(rep){clearTimeout(rep.t);clearInterval(rep.i);rep=null;}};
+  sh.addEventListener("pointerdown",function(ev){var b=ev.target.closest("[data-d]");if(!b)return;ev.preventDefault();var k=b.getAttribute("data-k"),d=+b.getAttribute("data-d");
+    setFocus(k);step(k,d);stop();rep={t:setTimeout(function(){rep&&(rep.i=setInterval(function(){step(k,d);},90));},380)};});
+  ["pointerup","pointercancel","pointerleave"].forEach(function(t){sh.addEventListener(t,stop);});
+  sh.addEventListener("click",function(ev){var b=ev.target.closest("[data-d]");if(b){if(ev.detail===0)step(b.getAttribute("data-k"),+b.getAttribute("data-d"));return;}
+    var t=ev.target.closest("[data-type]");if(t){setFocus(t.getAttribute("data-type"));if(nvin)nvin.focus();}});
 }
 function swapSheet(r,si){
   var o=C(r,si); if(!W.alts[o.exId]){var ax=altsFor([o.exId]);W.alts[o.exId]=ax[o.exId];}
@@ -925,10 +964,9 @@ function swapSheet(r,si){
       c.ladder=a.ladder||null;c.w=(L&&L.w>0&&c.ladder)?L.w:(a.ladder==="db"?10:(a.ladder==="kb"?12:0));});
     closeSheet();render();};
   var skip={};skip[o.exId]=1;
-  openSheet('<h3>Swap '+esc(o.name)+'</h3>'+SEARCHBOX+
-    '<div class="ssub" style="margin-top:14px">Comparable, same pattern</div>'+
-    (list.length?optRows(list,"data-alt"):'<div class="ssub">Nothing comparable. Search above.</div>')+
-    '<button class="sheet-cta ghost" onclick="closeSheet()">Cancel</button>');
+  openSheet('<h3>Swap '+esc(o.name)+'</h3><div class="ssub">From round '+(r+1)+' on. Done sets keep what you did.</div>'+SEARCHBOX+
+    '<div class="slab">Closest swaps</div>'+
+    (list.length?'<div class="ogrp">'+optRows(list,"data-alt")+'</div>':'<div class="ssub">Nothing close. Search above.</div>'));
   wireSearch(skip,pick);
   document.getElementById("sheet").addEventListener("click",function(ev){
     var b=ev.target.closest("[data-alt]");if(!b)return; pick(list[+b.getAttribute("data-alt")]);});
@@ -939,7 +977,9 @@ function addMvSheet(){
     if(!seen[a.exId]&&!pool.some(function(p){return p.exId===a.exId;}))pool.push(a);});});
   if(FOCUS==="custom"&&pool.length<6)Object.keys(LASTX).reverse().forEach(function(k){
     if(LIBM[k]&&!seen[k]&&!pool.some(function(p){return p.exId===k;}))pool.push(altOf(k));});
-  pool=pool.slice(0,14);
+  var pageKit={};W.order.forEach(function(o){var e=libOf(o.exId).e;pageKit[e]=(pageKit[e]||0)+1;});
+  pool=pool.filter(function(a){return !/calf/i.test(a.name)||W.order.some(function(o){return /calf/i.test(o.name);});})
+    .sort(function(x,y){return (pageKit[libOf(y.exId).e]||0)-(pageKit[libOf(x.exId).e]||0);}).slice(0,14);
   var add=function(a){    var LX=LASTX[a.exId];   /* v27.3: an added movement starts at its last logged load and reps */
     var nm={exId:a.exId,name:a.name,cue:a.cue,reps:(LX&&LX.r)||10,lo:10,hi:12,upTo:null,band:!!a.band,vid:a.vid||null,
       w:(LX&&LX.w&&!a.bw&&!a.band)?LX.w:(a.ladder==="db"?10:(a.ladder==="kb"?12:0)),ladder:a.ladder||null,q:a.name,
@@ -948,8 +988,7 @@ function addMvSheet(){
     if(FOCUS==="custom")customSave();
     closeSheet();render();};
   openSheet('<h3>Add a movement</h3>'+SEARCHBOX+
-    (pool.length?'<div class="ssub" style="margin-top:14px">Suggested</div>'+optRows(pool,"data-add"):'')+
-    '<button class="sheet-cta ghost" onclick="closeSheet()">Cancel</button>');
+    (pool.length?'<div class="slab">Suggested</div><div class="ogrp">'+optRows(pool,"data-add")+'</div>':''));
   wireSearch(seen,add);
   document.getElementById("sheet").addEventListener("click",function(ev){
     var b=ev.target.closest("[data-add]");if(!b)return; add(pool[+b.getAttribute("data-add")]);});
@@ -1042,7 +1081,8 @@ function finishHTML(o){
   var h='<div class="hero"><b data-live="count" data-to="'+(o.dur||0)+'">'+mmss(o.dur||0)+'</b><span>Time</span><em><i>'+esc(TITLE_N)+'</i> logged</em></div>'+
     '<div class="row3"><div><b>'+sets+'</b><span>Sets</span></div><div><b>'+(o.rounds||1)+'</b><span>Round'+((o.rounds||1)===1?'':'s')+'</span></div><div><b>'+up+'</b><span>Moved up</span></div></div>';
   if(o.dbl)h+='<div class="nextup dbl">'+esc(o.dbl)+'</div>';
-  h+='<div class="h sulab">Since last time</div>'+rows.join("");
+  var notDone=rows.filter(function(x){return x.indexOf('<small>Not done</small>')>=0;}).length,shown=rows.filter(function(x){return x.indexOf('<small>Not done</small>')<0;});
+  h+='<div class="h sulab">Since last time</div>'+shown.join("")+(notDone?'<div class="r sur nd"><span>'+notDone+' more '+(notDone===1?'movement':'movements')+' not done today</span><b class="same"></b></div>':'');
   if(o.nx&&o.nx.length)h+='<div class="h">Next '+esc(FNAME_L)+'</div>'+o.nx.map(function(n){
     var lu=(n.why==="load up"||n.why==="heavier band"),ru=n.why==="more reps";
     var lb=n.b?'<em class="'+(lu?"up":"")+'">'+(n.why==="heavier band"?"heavier band":"band")+'</em><span class="x">·</span>':(n.lb>0?'<em class="'+(lu?"up":"")+'">'+n.lb+'</em><small class="u">lb</small><span class="x">×</span>':'');
@@ -1102,18 +1142,19 @@ function advancePlan(entries){
 var PE=null;
 function peId(m){return waiting(m,WK)?((m.cycle&&m.cycle.length)?m.cycle[0]:m.exId):shownId(m,WK);}
 function peLine(m){var id=peId(m),l=libOf(id),rg=rangeOf(m,id),t=(m.t&&m.t[id])||{};
-  return (t.lb>0?t.lb+" lb · ":"")+rg[0]+"-"+rg[1]+(l.u==="s"?"s":" reps")+(t.reps!=null?" (next "+t.reps+")":"")+" · "+(m.upTo?m.upTo+" rounds":"every round");}
+  var u=l.u==="s"?" s":" reps",rr=rg[0]===rg[1]?rg[0]+u:rg[0]+"–"+rg[1]+u;
+  return (t.lb>0?t.lb+" lb × ":"")+rr+(t.reps!=null&&(t.reps<rg[0]||t.reps>rg[1]||rg[0]!==rg[1])?" · next "+t.reps:"")+(m.upTo?" · first "+m.upTo+" rounds":"");}
 function planSheet(){
   if(!PE) PE=canonRows(loadS());
-  openSheet('<h3>Edit the '+esc(FNAME_L)+' plan</h3>'+
+  openSheet('<h3>Edit the '+esc(FNAME_L)+' plan</h3><div class="ogrp" style="margin-top:14px">'+
     PE.map(function(m,i){var id=peId(m),w=waiting(m,WK),sub=w?' · from week '+(m.fromWeek+1):
         (WK<OHW&&id==="inclinepress"&&shownId(m,OHW)!=="inclinepress"?' · stands in for '+esc(libOf(m.exId).n)+' until week '+(OHW+1):'');
-      return '<button class="optrow" data-pe="'+i+'"><span class="on2">'+(i+1)+'. '+esc(libOf(id).n)+
-      '<div class="oc">'+esc(peLine(m))+sub+'</div></span></button>';}).join("")+
-    '<button class="sheet-cta ghost" id="peadd">+ Add a movement</button>'+
-    '<button class="sheet-cta ghost" id="pecopy">Copy today&rsquo;s session into the plan</button>'+
+      return '<button class="optrow" data-pe="'+i+'"><span class="on2">'+esc(libOf(id).n)+
+      '<div class="oc">'+esc(peLine(m))+sub+'</div></span><span class="v">'+IC.chev+'</span></button>';}).join("")+'</div>'+
+    '<div class="srs"><button class="sr" id="peadd"><span>Add a movement</span><span class="v">'+IC.chev+'</span></button>'+
+    '<button class="sr" id="pecopy"><span>Copy today&rsquo;s session into the plan</span><span class="v">'+IC.chev+'</span></button></div>'+
     '<button class="sheet-cta" id="pesave">Save plan</button>'+
-    '<button class="sheet-cta ghost" id="pecancel">Cancel</button>');
+    '<button class="tlink" id="pecancel">Discard changes</button>');
   var s=document.getElementById("sheet");
   s.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;
     if(b.hasAttribute("data-pe")){peRow(+b.getAttribute("data-pe"));return;}
@@ -1379,7 +1420,7 @@ function wNext(){var j=U.warm.i+1;
 function wCtl(){var w=U.warm,z=w.run&&wLeftMs()<=0,last=w.i>=WARM.length-1;
   var main=!w.run&&w.left===WSEC*1000?["wstart","Start"]:(z?["wnext",last?"Done":"Next"]:(w.run?["wpause","Pause"]:["wstart","Resume"]));
   return '<div class="wctl"><button class="circ" data-act="wback" aria-label="Back"'+(w.i===0?' disabled':'')+'>'+IC.back+'</button><button class="pri" id="wmain" data-act="'+main[0]+'" data-live="wmain">'+main[1]+'</button><button class="circ" data-act="wnext" aria-label="'+(last?"Done":"Next")+'">'+IC.fwd+'</button></div>';}
-function warmScreen(){var w=U.warm,h='<div class="nav"><button class="bk" data-act="wclose">'+IC.back+esc(TITLE_N)+'</button><span class="it">Warm-up</span><button class="ed" data-act="wskip">Skip</button></div>';
+function warmScreen(){var w=U.warm,h='<div class="nav"><button class="bk" data-act="wclose" aria-label="Back to '+esc(TITLE_N)+'">'+IC.back+'Back</button><span class="it">Warm-up</span><button class="ed" data-act="wskip">Skip</button></div>';
   var list='<div class="rc wlist" data-k="wrc"><button class="rch" data-k="wrh" data-act="pv" data-p="w" aria-label="Show next"><span>Warm-up</span><span class="tab">'+(w.i+1)+'/'+WARM.length+'</span></button>';for(var j=0;j<WARM.length;j++)list+=wRow(j);list+='</div>';
   var body='<div class="sline"><span>'+(w.i+1)+"/"+WARM.length+'</span><span class="tab" data-live="wtot">'+mmss(wTotalLeft())+'</span></div>'+
    '<div class="stage" data-k="wstg"><div class="hzone" data-k="whz"><div class="hblk">'+pager(wHero(w.i),"w"+w.i,w.i)+'</div></div>'+panel("w",U.pv,wNext(),list)+'</div>';
@@ -1719,13 +1760,13 @@ function reorderMove(from,beforeSi,afterSi){var n=W.order.length,arr=[];for(var 
 
 function editSheet(){if(LOGGED)return;var c=cur(),o=valid(c.r,c.si)?C(c.r,c.si):null,t=ndone(),rb=o?rmBlock(c.si):"";
   openSheet('<h3>'+esc(TITLE_N)+'</h3><div class="srs">'+
-    '<button class="sr endrow" id="floorbtn"'+(t?'':' disabled')+'><span>End workout</span><span class="v">'+(t?t+' set'+(t===1?'':'s')+' to log':'Nothing done yet')+IC.chev+'</span></button>'+
-    (o?'<button class="sr" id="swapcur"><span>Swap '+esc(o.name)+'</span><span class="v">'+IC.chev+'</span></button>'+
-       '<button class="sr" id="rmcur"'+(rb?' disabled':'')+'><span>Remove '+esc(o.name)+' from today</span><span class="v">'+(rb?'':IC.chev)+'</span></button>':'')+
-    '<div class="sr"><span>Rounds</span><span class="stp"><button id="rmround" aria-label="Remove a round">−</button><span class="val tab" id="rnv">'+W.rN+'</span><button id="addround" aria-label="Add a round">+</button></span></div>'+
+    '<button class="sr endrow" id="floorbtn"'+(t?'':' disabled')+'><span>End workout</span><span class="v">'+(t?t+' set'+(t===1?'':'s')+' to log':'Nothing done yet')+IC.chev+'</span></button></div>'+
+    (o?'<div class="slab">'+esc(o.name)+'</div><div class="srs"><button class="sr" id="swapcur"><span>Swap it</span><span class="v">'+IC.chev+'</span></button>'+
+       '<button class="sr" id="rmcur"'+(rb?' disabled':'')+'><span>Remove it from today</span><span class="v">'+(rb?'':IC.chev)+'</span></button></div>':'')+
+    '<div class="slab">Today&rsquo;s workout</div><div class="srs"><div class="sr"><span>Rounds</span><span class="stp"><button id="rmround" aria-label="Remove a round">−</button><span class="val tab" id="rnv">'+W.rN+'</span><button id="addround" aria-label="Add a round">+</button></span></div>'+
     '<button class="sr" id="addmv"><span>Add a movement</span><span class="v">'+IC.chev+'</span></button>'+
-    '<button class="sr" id="planbtn" aria-label="Edit the saved plan for this workout"><span>Edit the plan</span><span class="v">'+IC.chev+'</span></button>'+
-    '<button class="sr" role="switch" id="bgmo" aria-checked="'+MOV+'"><span>Background motion</span><span class="tg"><i></i></span></button>'+'</div>');
+    '<button class="sr" id="planbtn" aria-label="Edit the saved plan for this workout"><span>Edit the plan</span><span class="v">'+IC.chev+'</span></button></div>'+
+    '<div class="srs"><button class="sr" role="switch" id="bgmo" aria-checked="'+MOV+'"><span>Background motion</span><span class="tg"><i></i></span></button>'+'</div>');
   paintCtl();
   var s=document.getElementById("sheet");
   s.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b||b.disabled)return;
