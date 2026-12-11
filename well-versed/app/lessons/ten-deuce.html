@@ -1,0 +1,191 @@
+<style>
+:host { color-scheme: light dark; --ink: #1d1a16; --muted: #6e6557; --accent: #9c3b2f; --rule: #d9cdb6; --rule-soft: #e4dccb; --bg: #f4eee2; --soft: #ece3d2; --plate: #241f17; --mat: #efe7d7; --serif: 'Spectral', Georgia, "Times New Roman", serif; --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; --mono: "SF Mono", Menlo, Consolas, monospace; }
+@media (prefers-color-scheme: dark) { :host { --ink: #ecebe6; --muted: #9ca0a9; --accent: #d6775f; --rule: #272b33; --rule-soft: #1d2027; --bg: #0f1115; --soft: #161920; --plate: #1c1f26; --mat: #efe7d7; } }
+* { box-sizing: border-box; }
+.wvb { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--serif); -webkit-font-smoothing: antialiased; }
+.site-head { max-width: 1140px; margin: 0 auto; padding: 22px 28px 0; display: flex; justify-content: space-between; align-items: baseline; font-family: var(--sans); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.site-head .sh-nav{display:flex;gap:16px;flex-wrap:wrap}
+.site-head .sh-nav a:first-child{font-weight:600}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+.site-head a { color: var(--ink); text-decoration: none; border-bottom: 0.5px solid var(--accent); padding-bottom: 1px; }
+.folio { max-width: 960px; margin: 0 auto; padding: 64px 28px 88px; }
+.kicker { text-align: center; font-family: var(--sans); font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+h1 { font-family: var(--serif); font-size: 54px; font-weight: 500; line-height: 1.06; letter-spacing: -0.014em; text-align: center; margin: 0 0 14px; }
+.deck { font-style: italic; font-size: 19px; color: var(--muted); text-align: center; max-width: 600px; margin: 0 auto 24px; line-height: 1.45; }
+.rule { width: 64px; height: 0; border-top: 0.5px solid var(--rule); margin: 0 auto 36px; }
+.body p { font-size: 18px; line-height: 1.8; margin: 0 auto 18px; max-width: 700px; text-align: justify; hyphens: auto; }
+.body > :not(figure) { max-width: 700px; margin-left: auto; margin-right: auto; }
+.dingbat { text-align: center; color: var(--muted); letter-spacing: 0.8em; margin: 28px 0; font-size: 16px; }
+figure { margin: 32px auto; }
+figure.plate { max-width: 540px; }
+figure.plate.wide { max-width: 960px; }
+figure.plate.tall { max-width: 460px; }
+figure.plate .frame { padding: 10px; background: var(--plate); }
+figure.plate img { display: block; width: 100%; height: auto; }
+figure.plate svg { display: block; width: 100%; height: auto; }
+figcaption { font-style: italic; font-size: 13.5px; color: var(--muted); text-align: center; margin: 12px 8px 0; line-height: 1.55; }
+.read { max-width: 700px; margin: 40px auto; padding: 28px 0; border-top: 0.5px solid var(--rule); border-bottom: 0.5px solid var(--rule); }
+.read-head { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--serif); font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--muted); margin: 0 0 22px; }
+.read-head .who { font-style: italic; letter-spacing: 0.04em; text-transform: none; font-size: 13px; }
+.read-body { font-family: var(--serif); font-size: 18px; line-height: 1.7; color: var(--ink); padding: 0 24px; }
+.read-body p { margin: 0 0 16px; }
+.read-body p:last-child { margin: 0; }
+.read-num { font-family: var(--sans); font-size: 11px; letter-spacing: 0.18em; color: var(--muted); display: block; margin-bottom: 6px; }
+.read-sd { font-style: italic; color: var(--muted); }
+.read-crib { font-style: italic; font-size: 16px; line-height: 1.65; color: var(--muted); border-top: 0.5px solid var(--rule-soft); padding-top: 16px; margin-top: 4px; }
+.gloss { font: inherit; background: none; border: 0; padding: 0; margin: 0; color: inherit; cursor: help; display: inline; position: relative; text-decoration: underline dotted var(--muted); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.gloss:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.gloss-body { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% + 12px); width: 280px; max-width: calc(100vw - 44px); background: var(--bg); color: var(--ink); border: 1px solid var(--muted); border-radius: 3px; padding: 12px 14px; font-family: var(--serif); font-size: 13.5px; line-height: 1.55; text-align: left; font-style: normal; font-weight: 400; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 80ms ease; z-index: 10; }
+.gloss-body::before { content: ""; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px; background: var(--bg); border-right: 1px solid var(--muted); border-bottom: 1px solid var(--muted); transform: translateX(-50%) rotate(45deg); }
+.gloss[data-open="true"] > .gloss-body, .gloss:hover > .gloss-body { opacity: 1; visibility: visible; pointer-events: auto; }
+.gloss[data-flip="true"] > .gloss-body { bottom: auto; top: calc(100% + 12px); }
+.gloss[data-flip="true"] > .gloss-body::before { bottom: auto; top: -6px; border-right: 0; border-bottom: 0; border-left: 1px solid var(--muted); border-top: 1px solid var(--muted); }
+.gloss-kind { display: block; font-family: var(--sans); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+@media print { .gloss { text-decoration: none; cursor: auto } .gloss > .gloss-body { display: none } }
+.read-source { font-style: italic; font-size: 12.5px; color: var(--muted); text-align: right; margin: 14px 4px 0 0; }
+.watch { max-width: 700px; margin: 40px auto; padding: 22px 0 0; border-top: 0.5px solid var(--rule); }
+.watch-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; gap: 12px; flex-wrap: wrap; }
+.watch-label { font-family: var(--serif); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.watch-who { font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--muted); }
+.watch-embed { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; overflow: hidden; background: var(--plate); }
+.watch-embed iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+.watch-cap { font-style: italic; font-size: 13.5px; color: var(--muted); margin: 12px 2px 0; line-height: 1.55; }
+.watch-cap a { color: var(--ink); text-decoration: none; border-bottom: 0.5px solid var(--accent); font-style: normal; }
+.compare { width: 100%; max-width: 700px; margin: 34px auto 8px; border-collapse: collapse; border-top: 0.5px solid var(--rule); border-bottom: 0.5px solid var(--rule); }
+.compare th { font-family: var(--serif); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); font-weight: 500; text-align: left; padding: 14px 14px 10px 0; }
+.compare td { font-size: 15.5px; line-height: 1.55; vertical-align: top; padding: 12px 14px 12px 0; border-top: 0.5px solid var(--rule-soft); color: var(--ink); }
+.compare td:first-child { width: 30%; font-weight: 500; }
+.compare td span { font-style: italic; font-weight: 400; font-size: 13px; color: var(--muted); }
+.endmatter { max-width: 700px; margin: 56px auto 0; padding-top: 26px; border-top: 0.5px solid var(--rule); }
+.em-label { font-family: var(--serif); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; font-weight: 500; }
+.learn-more { font-size: 16.5px; margin: 0 0 32px; }
+.learn-more a { color: var(--ink); text-decoration: none; border-bottom: 0.5px solid var(--accent); }
+table.index { width: 100%; border-collapse: collapse; }
+table.index td { padding: 12px 0; border-bottom: 0.5px solid var(--rule-soft); font-size: 15px; vertical-align: top; }
+table.index tr:last-child td { border-bottom: none; }
+table.index td:first-child { width: 56%; padding-right: 18px; }
+table.index td:last-child { color: var(--muted); }
+table.index a { color: var(--ink); text-decoration: none; border-bottom: 0.5px dotted var(--accent); }
+.page-foot { max-width: 1140px; margin: 0 auto; padding: 24px 28px 60px; font-family: var(--sans); font-size: 13px; color: var(--muted); text-align: center; }
+.page-foot a { color: var(--ink); text-decoration: none; border-bottom: 0.5px solid var(--accent); }
+em { font-style: italic; }
+
+.plate .credit{display:block;margin-top:.4rem;font-size:.78em;line-height:1.4;opacity:.62}
+
+.imgnote{max-width:60ch;margin:2.5rem auto 2rem;font-size:.78em;line-height:1.5;opacity:.55;text-align:center}
+
+/*WV-A11Y-1019*/.gloss>.gloss-body{display:none;max-width:min(280px,calc(100vw - 32px))}.gloss[data-open="true"]>.gloss-body,.gloss:hover>.gloss-body{display:block}@media print{.gloss>.gloss-body{display:none!important}}.gloss-kind{font-size:11px!important}.credit{font-size:max(11px,.78em)!important}h1,h2,h3,em{overflow-wrap:break-word}.strip>*{min-width:0;overflow-wrap:break-word}@media (max-width:520px){h1{hyphens:auto}}@media (max-width:640px){td,th{overflow-wrap:anywhere}table.auction th,table.auction td{padding-left:10px;padding-right:10px}}</style><div class="wvb"><article class="folio">
+  <div class="kicker">Games &amp; Pastimes &middot; Poker</div>
+  <h1>The Ten-Deuce</h1>
+  <p class="deck">Doyle Brunson won poker&rsquo;s world championship two years running with the hand most players throw away, and the arithmetic says only one of those wins was luck.</p>
+  <div class="rule"></div>
+
+  <figure class="plate">
+    <div class="frame"><img src="img/h/ten-deuce.webp" alt="A heavyset man in thick dark glasses and a patterned short-sleeved shirt sits at a poker table, chin on his fist, one hand resting beside a tall stack of chips, with spectators standing behind him."></div>
+    <figcaption>Doyle Brunson at the final table of the World Series of Poker, Binion&rsquo;s Horseshoe, Las Vegas, 1976. University of Nevada, Las Vegas, Special Collections. <span class="credit">Source: <a href="https://commons.wikimedia.org/wiki/File:Doyle_Brunson_1976_(cropped).jpg" rel="noopener noreferrer" target="_blank">Wikimedia Commons</a>, where the author and licence terms for this file are recorded.</span></figcaption>
+  </figure>
+
+  <div class="body">
+
+    <p>In May 1976, at Binion&rsquo;s Horseshoe in downtown Las Vegas, two Texans had been playing for some thirty-two hours when Doyle Brunson looked down at a ten and a two of spades. Twenty-two players had paid $10,000 each to enter the world championship, and the winner would take all $220,000. Only Jesse Alto, a car dealer from Corpus Christi, still stood between Brunson and the money, and Brunson held about twice his chips. He would write later that ten-deuce was &ldquo;a hand I wouldn&rsquo;t ordinarily play,&rdquo; and he called Alto&rsquo;s raise from the small blind anyway, because the bigger stack and the better seat let him see a flop cheaply.</p>
+
+    <p>The flop came ace, jack, ten. Alto, holding ace-jack, had two pair, and Brunson had a pair of tens. Alto bet and Brunson called. The turn was a deuce, which gave Brunson two pair, tens and deuces, still beneath Alto&rsquo;s aces and jacks. Alto made a small bet, Brunson pushed in all his chips, and Alto called with the rest of his. The last card was the ten of diamonds, a full house for Brunson. A year later he won the title again with ten-deuce on the final hand, and players have called the two cards by his name ever since. The legend tells it as the same miracle twice. The arithmetic says it happened once, and seeing why is the one piece of poker math worth carrying out of the story.</p>
+
+    <p>That arithmetic rests on outs, the unseen cards that turn a losing hand into a winner. On the 1976 turn, eight cards were visible to anyone who knew both hands: four in the players&rsquo; hands and four on the board. That leaves forty-four. Two tens were still out and two deuces, so Brunson had four outs and forty misses, ten to one against, a little over nine per cent. His own memory put it at eleven to one, and he added that losing would still leave him about a third of the chips. He covered Alto, so the shove risked a setback for him and a tournament for his opponent.</p>
+
+    <p>The 1977 final hand only looks like the same story. Thirty-four players entered and the prize was $340,000. Brunson, in the big blind with ten-deuce, saw a flop without a raise against Gary &ldquo;Bones&rdquo; Berland, who held eight-five. The flop came ten, eight, five, giving Berland two pair, and both men checked. Then the turn brought a deuce, and the order flipped: tens and deuces beat eights and fives. Brunson bet, Berland moved all in, and Brunson called. When the chips went in, Berland was the one holding four outs, the two remaining eights and the two remaining fives, and the ten on the river only added a full house to a hand that was already winning ten times in eleven.</p>
+
+    <figure class="plate wide">
+      <div class="frame"><svg viewBox="0 0 900 360" role="img" aria-label="Two final hands compared. 1976: Brunson ten-two of spades against Alto ace-jack, board ace, jack, ten, two; Brunson needs one of four cards, about 9 per cent. 1977: Brunson ten-two against Berland eight-five, board ten, eight, five, two; Berland needs one of four cards, Brunson about 91 per cent." xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="900" height="360" fill="#f4eee2"/>
+        <g font-family="Georgia, serif" fill="#1d1a16">
+          <text x="30" y="46" font-size="22" font-weight="bold">1976</text>
+          <text x="30" y="72" font-size="14" fill="#6e6557">Money in on the turn</text>
+          <text x="140" y="46" font-size="15">Brunson</text>
+          <g font-size="20">
+            <rect x="140" y="56" width="40" height="56" rx="5" fill="#ffffff" stroke="#1d1a16"/><text x="148" y="92">10&#9824;</text>
+            <rect x="186" y="56" width="40" height="56" rx="5" fill="#ffffff" stroke="#1d1a16"/><text x="198" y="92">2&#9824;</text>
+          </g>
+          <text x="250" y="46" font-size="15">Alto</text>
+          <g font-size="20">
+            <rect x="250" y="56" width="40" height="56" rx="5" fill="#ffffff" stroke="#1d1a16"/><text x="259" y="92">A&#9824;</text>
+            <rect x="296" y="56" width="40" height="56" rx="5" fill="#ffffff" stroke="#9c3b2f"/><text x="306" y="92" fill="#9c3b2f">J&#9829;</text>
+          </g>
+          <text x="370" y="46" font-size="15">Board, flop and turn</text>
+          <g font-size="20">
+            <rect x="370" y="56" width="40" height="56" rx="5" fill="#ffffff" stroke="#9c3b2f"/><text x="379" y="92" fill="#9c3b2f">A&#9829;</text>
+            <rect x="416" y="56" width="40" height="56" rx="5" fill="#ffffff" stroke="#1d1a16"/><text x="426" y="92">J&#9824;</text>
+            <rect x="462" y="56" width="40" height="56" rx="5" fill="#ffffff" stroke="#9c3b2f"/><text x="466" y="92" fill="#9c3b2f">10&#9829;</text>
+            <rect x="508" y="56" width="40" height="56" rx="5" fill="#ffffff" stroke="#1d1a16"/><text x="520" y="92">2&#9827;</text>
+          </g>
+          <text x="580" y="70" font-size="15">Brunson behind. Outs: two tens, two deuces.</text>
+          <text x="580" y="94" font-size="15">4 of 44 unseen cards.</text>
+          <rect x="140" y="128" width="720" height="18" fill="#e4dccb"/>
+          <rect x="140" y="128" width="65" height="18" fill="#9c3b2f"/>
+          <text x="140" y="166" font-size="14">Brunson 9%</text>
+          <text x="860" y="166" font-size="14" text-anchor="end">Alto 91%</text>
+          <line x1="30" y1="188" x2="870" y2="188" stroke="#d9cdb6"/>
+          <text x="30" y="226" font-size="22" font-weight="bold">1977</text>
+          <text x="30" y="252" font-size="14" fill="#6e6557">Money in on the turn</text>
+          <text x="140" y="226" font-size="15">Brunson</text>
+          <g font-size="20">
+            <rect x="140" y="236" width="40" height="56" rx="5" fill="#ffffff" stroke="#1d1a16"/><text x="148" y="272">10</text>
+            <rect x="186" y="236" width="40" height="56" rx="5" fill="#ffffff" stroke="#1d1a16"/><text x="200" y="272">2</text>
+          </g>
+          <text x="250" y="226" font-size="15">Berland</text>
+          <g font-size="20">
+            <rect x="250" y="236" width="40" height="56" rx="5" fill="#ffffff" stroke="#1d1a16"/><text x="264" y="272">8</text>
+            <rect x="296" y="236" width="40" height="56" rx="5" fill="#ffffff" stroke="#1d1a16"/><text x="310" y="272">5</text>
+          </g>
+          <text x="370" y="226" font-size="15">Board, flop and turn</text>
+          <g font-size="20">
+            <rect x="370" y="236" width="40" height="56" rx="5" fill="#ffffff" stroke="#1d1a16"/><text x="378" y="272">10</text>
+            <rect x="416" y="236" width="40" height="56" rx="5" fill="#ffffff" stroke="#1d1a16"/><text x="430" y="272">8</text>
+            <rect x="462" y="236" width="40" height="56" rx="5" fill="#ffffff" stroke="#1d1a16"/><text x="476" y="272">5</text>
+            <rect x="508" y="236" width="40" height="56" rx="5" fill="#ffffff" stroke="#1d1a16"/><text x="522" y="272">2</text>
+          </g>
+          <text x="580" y="250" font-size="15">Brunson ahead. Berland&#8217;s outs: two eights,</text>
+          <text x="580" y="274" font-size="15">two fives. 4 of 44 unseen cards.</text>
+          <rect x="140" y="308" width="720" height="18" fill="#e4dccb"/>
+          <rect x="140" y="308" width="655" height="18" fill="#9c3b2f"/>
+          <text x="140" y="346" font-size="14">Brunson 91%</text>
+          <text x="860" y="346" font-size="14" text-anchor="end">Berland 9%</text>
+        </g>
+      </svg></div>
+      <figcaption>The two final hands at the moment the chips went in, with each player&rsquo;s chance of winning on the river, counted card by card. Suits for 1976 follow Brunson&rsquo;s account; suits for the 1977 hole cards are left off because the published records disagree.</figcaption>
+    </figure>
+
+    <p>Professionals shrink that count to a rule small enough to use at the table. With one card to come, double your outs to get a rough percentage; with two to come, multiply by four. Four outs on the turn reads as eight per cent, close to the true nine. Then price the call: divide what you must put in by the size of the pot after you put it in. Facing a bet of half the pot, you pay one part to win a pot of four, so you need to win a quarter of the time. Unless the bet is tiny, four outs cannot pay that price, and that is why Brunson raised all in rather than calling: a raise can also win when the other man folds.</p>
+
+    <div class="watch">
+      <div class="watch-head"><span class="watch-label">Listen</span><span class="watch-who">Mike Brady and Gary Blackwood, Upswing Poker</span></div>
+      <p class="watch-cap">A short episode on working out pot odds at the table in three steps, with the rule of two and four applied to real draws. Listen for the moment the price is turned into a percentage, because that is the number you compare with your outs. <a target="_blank" rel="noopener" href="https://upswingpoker.com/podcast/intro-to-pot-odds-how-to-calculate-51/">Intro to Pot Odds &rarr;</a></p>
+    </div>
+
+    <p>Try it with a real deck tonight. Lay the 1976 hands face up, the ten and two of spades against the ace of spades and jack of hearts, with the ace of hearts, jack of spades, ten of hearts and two of clubs between them. Shuffle the forty-four cards left, turn the top one, note it, and reshuffle. Do it twenty times and you should see a ten or a deuce about twice. Then deal the 1977 hand and watch Berland&rsquo;s outs arrive at the same rate. Both years the four outs stayed the same in number, and the only change was whose hand they could rescue.</p>
+
+    <p>Brunson self-published <em>Super/System</em> in 1978, a book that showed ordinary players how professionals like him actually played. It is the book Matt Damon pulls a roll of hundreds out of in the opening scenes of <em>Rounders</em>. He won ten World Series bracelets in all. The last came in 2005, with ten-three, which by his telling he had misread as his ten-deuce. He died in Las Vegas on 14 May 2023, at eighty-nine.</p>
+
+    <p>So when someone at the table mentions the Doyle Brunson hand, the line to offer is this: he won two world titles with ten-deuce, and only the first needed luck, because in 1977 Brunson had the best hand when the money went in, and his opponent was the one counting four outs.</p>
+
+    <div class="dingbat">&middot; &middot; &middot;</div>
+
+  </div>
+
+  <footer class="endmatter">
+    <p class="em-label">Learn more</p>
+    <p class="learn-more"><a target="_blank" rel="noopener" href="https://www.espn.com.au/espn/poker/news/story?id=4685586">Brunson&rsquo;s own account of the 1976 final, from <em>The Godfather of Poker</em> &rarr;</a></p>
+    <p class="em-label">Index</p>
+    <table class="index">
+      <tr><td>The 1976 final hand against Jesse Alto, street by street</td><td><a target="_blank" rel="noopener" href="https://cardplayer.com/poker-news/4381-wsop-history-1976-recap">Card Player, WSOP History: 1976 &rarr;</a></td></tr>
+      <tr><td>Thirty-two hours, twenty-two players, the four outs in his words</td><td><a target="_blank" rel="noopener" href="https://www.espn.com.au/espn/poker/news/story?id=4685586">ESPN, excerpt from <em>The Godfather of Poker</em> &rarr;</a></td></tr>
+      <tr><td>The 1977 final hand against Bones Berland</td><td><a target="_blank" rel="noopener" href="https://cardplayer.com/poker-news/4387-wsop-history-1977-recap">Card Player, WSOP History: 1977 &rarr;</a></td></tr>
+      <tr><td>Brunson retelling both hands, the big blind in 1977</td><td><a target="_blank" rel="noopener" href="https://www.cardplayer.com/?p=1029880">Card Player, interview with Doyle Brunson &rarr;</a></td></tr>
+      <tr><td>Main Event fields and prizes, 1974 to 1979</td><td><a target="_blank" rel="noopener" href="https://www.pokernews.com/tours/wsop/2013-world-series-of-poker/event-62-10-000-no-limit-hold-em-main-event/post.220629.htm">PokerNews, a look back at the Main Events &rarr;</a></td></tr>
+      <tr><td>Outs and the rule of two and four</td><td><a target="_blank" rel="noopener" href="https://upswingpoker.com/poker-drawing-odds-outs-explained/">Upswing Poker, drawing odds and outs &rarr;</a></td></tr>
+      <tr><td>Pricing a call, with a calculator to practise on</td><td><a target="_blank" rel="noopener" href="https://upswingpoker.com/pot-odds-calculator/">Upswing Poker, pot odds calculator &rarr;</a></td></tr>
+      <tr><td><em>Super/System</em>, <em>Rounders</em> and his death in 2023</td><td><a target="_blank" rel="noopener" href="https://www.npr.org/2023/05/16/1176506766/godfather-of-poker-doyle-brunson-dies-at-89">NPR, &ldquo;Godfather of Poker&rdquo; Doyle Brunson dies at 89 &rarr;</a></td></tr>
+      <tr><td>The tenth bracelet in 2005, won with ten-three</td><td><a target="_blank" rel="noopener" href="https://cardplayer.com/cardplayer-poker-magazines/66518-doyle-brunson-36-14/articles/24848-doyle-brunson-remembering-the-life-of-a-legend">Card Player, remembering the life of a legend &rarr;</a></td></tr>
+    </table>
+  </footer>
+</article></div>
