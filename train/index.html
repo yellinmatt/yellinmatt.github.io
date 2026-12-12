@@ -2581,7 +2581,7 @@ html.td-on body:has(.p30[data-p30="switch"]) .toast{opacity:0;pointer-events:non
 
 <script>
 "use strict";
-var VERSION="v29.4";
+var VERSION="v29.5";
 var I={
   play:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 5l12 7-12 7V5Z" fill="currentColor"/></svg>',
   chevD:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -11136,6 +11136,40 @@ window.addEventListener("hashchange",routeFromHash);
 routeFromHash();
 
 
+function r20Kind(s){try{return xpCardioKind(s);}catch(e){return (s&&s.type==="run")?"run":"other";}}
+function r20Label(kd,n){return kd==="run"?(n===1?"Run":"Runs"):kd==="walk"?(n===1?"Walk":"Walks"):"Cardio";}
+function r20Sum(list){var sec=0,mi=0;list.forEach(function(s){sec+=+(s&&s.durationSec)||0;mi+=+(s&&s.distanceMi)||0;});return {sec:sec,mi:mi};}
+function r20GroupRows(rows){var out=[],at={};
+  rows.forEach(function(r){
+    if(!r||r.kind!=="cardio"||!r.sess||!r.done||r.st==="prog"){out.push(r);return;}
+    var kd=r20Kind(r.sess),key=r.k+"|"+kd,g=at[key];
+    if(!g){r.group=[r.sess];r.gkind=kd;at[key]=r;out.push(r);return;}
+    g.group.push(r.sess);
+    if(g.extra&&r.name!==g.name)g.name=r20Label(kd,1);});
+  return out;}
+var r20TdWeekV294=td28Week;td28Week=function(){var rows=r20TdWeekV294();try{return r20GroupRows(rows);}catch(e){return rows;}};
+var r20RowRightV294=td28RowRight;td28RowRight=function(r){
+  if(r&&r.group&&r.group.length>1&&r.st==="done"){var t=r20Sum(r.group);
+    return '<span class="r">×'+r.group.length+(t.sec?' · <b class="num">'+mmss(t.sec)+'</b>':'')+'</span>';}
+  return r20RowRightV294(r);};
+var r20DayV294=td28Day;td28Day=function(i){var r=TD_ROWS[i];
+  if(r&&r.group&&r.group.length>1){p30Open("group",r.group.map(function(s){return s.id;}).join(","));return;}
+  return r20DayV294(i);};
+P30_R.group=function(ids){var want=String(ids||"").split(","),ss=(S.sessions||[]).filter(function(x){return x&&want.indexOf(x.id)>=0;});
+  if(!ss.length)return p30Top("Gone","");
+  ss.sort(function(a,b){return (+(a.startedAt||a.start||0))-(+(b.startedAt||b.start||0));});
+  var t=r20Sum(ss),kd=r20Kind(ss[0]),tri=[[String(ss.length),r20Label(kd,ss.length)]];
+  if(t.sec)tri.push([mmss(t.sec),"Time"]);if(t.mi>0)tri.push([t.mi.toFixed(2),"Miles"]);
+  return p30Top(r20Label(kd,ss.length),c30Long(ss[0].date))+'<div class="thero c30hero">'+c30Tri(tri)+'</div>'+
+    ss.map(function(s){return c30SessCard(s,true);}).join("");};
+var r20PastV294=pastItems;pastItems=function(kind){var items=r20PastV294(kind);if(kind!=="cardio")return items;
+  try{var out=[],at={};
+    items.forEach(function(x){var s=x&&x.rec;if(!s){out.push(x);return;}var key=x.date+"|"+r20Kind(s),g=at[key];
+      if(!g){x.group=[s];at[key]=x;out.push(x);return;}g.group.push(s);});
+    out.forEach(function(x){if(!x.group||x.group.length<2)return;var t=r20Sum(x.group),n=x.group.length,kd=r20Kind(x.rec);
+      x.head=t.mi>0?t.mi.toFixed(2)+" mi":Math.round(t.sec/60)+" min";
+      x.sub=n+" "+r20Label(kd,n).toLowerCase()+(t.mi>0&&t.sec?" · "+Math.round(t.sec/60)+" min":"");});
+    return out;}catch(e){return items;}};
 
 </script>
 <script>
