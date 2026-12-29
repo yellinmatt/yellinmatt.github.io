@@ -2474,6 +2474,7 @@ html.td-on body:has(.p30[data-p30="switch"]) .toast{opacity:0;pointer-events:non
 .fu .tetch{color:var(--sub);mix-blend-mode:normal}
 .fu .fuhero{margin-top:22px}
 .fu .ful{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;min-width:0;flex-wrap:wrap}
+.fu .fuswap{min-height:44px;max-width:100%;padding:0;border-radius:12px;text-align:left}
 .fu .fubig{font-size:56px;line-height:60px;font-weight:700;letter-spacing:-.03em;color:var(--accent)}
 .fu .fumid{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
 .fu .fucap{font-size:15px;line-height:20px;font-weight:600;color:var(--onf);white-space:nowrap}
@@ -2626,7 +2627,7 @@ html.td-on body:has(.p30[data-p30="switch"]) .toast{opacity:0;pointer-events:non
 
 <script>
 "use strict";
-var VERSION="v29.8";
+var VERSION="v29.9";
 var I={
   play:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 5l12 7-12 7V5Z" fill="currentColor"/></svg>',
   chevD:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -11224,10 +11225,10 @@ var r20PastV294=pastItems;pastItems=function(kind){var items=r20PastV294(kind);i
 <script>
 (function(){
 "use strict";
-var EP="https://train-sync.yellinmatt.workers.dev",TK="train.syncToken",KS="ongo_fuel_state",KP="ongo_fuel_pending";
+var EP="https://train-sync.yellinmatt.workers.dev",TK="train.syncToken",KS="ongo_fuel_state",KP="ongo_fuel_pending",KV="ongo_fuel_view";
 var ADD={oil:["Oil or butter",120],sauce:["Sauce or dressing",100]};
 var ATE=[["\u00bc",.25],["\u00bd",.5],["\u00be",.75],["All",1]],SIZE=[["Smaller",.75],["As shown",1],["Bigger",1.5]];
-var F={st:null,at:0,busy:false,flushing:false,cur:null,rows:[]};
+var F={st:null,at:0,busy:false,flushing:false,cur:null,rows:[],view:"left"};
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
 function tok(){try{return (localStorage.getItem(TK)||"").trim();}catch(e){return "";}}
@@ -11279,7 +11280,10 @@ function render(){var v=document.getElementById("v-fuel");if(!v)return;var M=mod
   try{o+=s29Top("Fuel",dateLine(),"fuel");}catch(e){o+='<div class="ttop"><div class="ttl"><span class="tetch">'+h(dateLine())+'</span><h1>Fuel</h1></div></div>';}
   F.rows=M?M.rows:[];
   if(M){var T=+M.T.kcal||0,P=+M.T.protein||0;
-    if(T){var left=T-M.k;o+='<div class="fuhero"><div class="ful"><span class="fubig num" id="fuleft">'+fmt(Math.abs(left))+'</span><span class="fucap num">'+(left<0?'over '+fmt(T):M.k>0?'left of '+fmt(T):'left')+'</span></div>'+bar(M.k,T,+M.T.floor||0)+'</div>';}
+    if(T){var left=T-M.k,big,cap,nx;
+      if(F.view==="eaten"){big=fmt(M.k);cap='eaten of '+fmt(T);nx=left<0?'calories over':'calories left';}
+      else{big=fmt(Math.abs(left));cap=left<0?'over '+fmt(T):M.k>0?'left of '+fmt(T):'left';nx='calories eaten';}
+      o+='<div class="fuhero"><button class="ful fuswap" id="fuswap" onclick="fuelSwap()" aria-label="'+big+' '+cap+', tap for '+nx+'"><span class="fubig num" id="fuleft">'+big+'</span><span class="fucap num">'+cap+'</span></button>'+bar(M.k,T,+M.T.floor||0)+'</div>';}
     else o+='<div class="fuhero"><div class="ful"><span class="fubig num" id="fuleft">'+fmt(M.k)+'</span><span class="fucap">eaten</span></div></div>';
     o+='<div class="fuhero fup"><div class="ful"><span class="fumid num" id="fuprot">'+fmt(M.p)+' g</span><span class="fucap num">'+(P?'protein of '+fmt(P):'protein')+'</span></div>'+(P?bar(M.p,P):'')+'</div>';}
   o+='<div class="fusec">Today</div><div class="fulog" id="fulog">'+(F.rows.length?F.rows.map(rowHTML).join(""):'<div class="fuempty">Nothing logged yet</div>')+'</div>';
@@ -11333,9 +11337,10 @@ function load(){var t=tok();if(!t||F.busy)return;F.busy=true;F.at=Date.now();
     .then(function(r){if(r.status===401){unauth();throw 0;}if(!r.ok)throw 0;return r.json();})
     .then(function(j){F.busy=false;if(!j||typeof j!=="object"||!(j.today||j.targets))return;F.st=j;lsSet(KS,j);prune(j);if(onFuel()){render();paintSheet();}flush();})
     .catch(function(){F.busy=false;});}
+window.fuelSwap=function(){F.view=F.view==="eaten"?"left":"eaten";lsSet(KV,F.view);render();};
 window.fuelShow=function(arrive){render();if(arrive||Date.now()-F.at>60000)load();flush();};
 window.FUEL={load:load,flush:flush,render:render,model:model,etStamp:etStamp,asofKey:asofKey,KP:KP,KS:KS};
-F.st=lsGet(KS);prune(F.st);
+F.st=lsGet(KS);prune(F.st);F.view=lsGet(KV)==="eaten"?"eaten":"left";
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&onFuel()){load();flush();}});
 window.addEventListener("online",function(){flush();if(onFuel())load();});
 setTimeout(flush,1500);
