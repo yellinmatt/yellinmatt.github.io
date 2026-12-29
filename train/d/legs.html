@@ -1341,7 +1341,16 @@ function sidedOf(r,si){if(!valid(r,si))return "";var c=C(r,si),h=HOWTO[c.exId];i
 function sideNow(){var k=U.r+":"+U.si;if(U.sideK!==k){U.sideK=k;U.side=0;try{var v=sessionStorage.getItem("train.side."+PAGE);if(v&&v.split("|")[0]===k)U.side=+v.split("|")[1]||0;}catch(e){}}return U.side;}
 function sideSet(v){U.side=v;U.sideK=U.r+":"+U.si;try{sessionStorage.setItem("train.side."+PAGE,U.sideK+"|"+v);}catch(e){}}
 function sideLab(r,si){var k=sidedOf(r,si);if(!k)return "";return (sideNow()?"Left ":"Right ")+k;}
-function doneBtn(){var sd=sidedOf(U.r,U.si),s0=sd&&!sideNow(),lab=sd?sideLab(U.r,U.si):"";
+function doneBtn(){if(LOGGED)return doneBtn0();var t=ndone();
+  return doneBtn0()+(t?'<button class="tbtn endnow" data-act="endnow">End workout &middot; '+t+' set'+(t===1?'':'s')+'</button>':'');}
+function endSheet(){if(LOGGED)return;var t=ndone();if(!t)return;var n=roundsDoneN();
+  openSheet('<h3>End workout?</h3><div class="ssub">Logs the '+t+' set'+(t===1?'':'s')+' you did'+(n?', '+n+' of '+W.rN+' round'+(W.rN===1?'':'s')+' finished':'')+'.</div>'+
+    '<button class="sheet-cta" id="endgo">End and log</button><button class="sheet-cta ghost" id="endno">Keep going</button>');
+  var s=document.getElementById("sheet");
+  s.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;
+    if(b.id==="endno"){closeSheet();return;}
+    if(b.id==="endgo"){closeSheet();setTimeout(function(){doLog("floor");},T_OUT);}});}
+function doneBtn0(){var sd=sidedOf(U.r,U.si),s0=sd&&!sideNow(),lab=sd?sideLab(U.r,U.si):"";
   if(SETREST<=0&&pzOn())return '<button class="pri" data-act="sresume">Resume</button><button class="tbtn" data-act="'+(s0?"sidedone":"done")+'">'+(s0?"Right side done":"Done")+'</button>';
   if(SETREST>0&&!SLOT_END&&!SLOT_LEFT)return '<button class="pri" data-act="kbstart">Start'+(lab?" "+lab.toLowerCase():"")+'</button>';
   if(SETREST>0&&SLOT_LEFT)return '<button class="pri" data-act="kbresume">Resume</button><button class="tbtn" data-act="'+(s0?"sidedone":"done")+'">'+(s0?"Right side done":"Done")+'</button>';
@@ -1962,6 +1971,7 @@ document.addEventListener("click",function(e){if(suppressClick){suppressClick=fa
   case "undo":tick(r,si);return;
   case "backnow":var c1=cur();U.view=null;draw({dir:ordOf(U.r,U.si)>ordOf(c1.r,c1.si)?1:-1});return;
   case "log":doLog("full");return;
+  case "endnow":endSheet();return;
   case "more":oneMore();return;
   case "len":if(b.getAttribute("aria-pressed")==="true"||U.phase!=="fresh"||!LENS)return;hap("sel");
     var lo=null;LENS.opts.forEach(function(o){if(o.file===b.getAttribute("data-f"))lo=o;});if(!lo)return;
