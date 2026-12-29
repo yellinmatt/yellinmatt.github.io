@@ -2471,6 +2471,7 @@ html.td-on body:has(.p30[data-p30="switch"]) .toast{opacity:0;pointer-events:non
 .r19none{padding:14px 4px;font-size:14px;color:var(--onf,rgba(255,255,255,.5))}
 .p30:has(~ .p30){visibility:hidden}
 
+.fu .tetch{color:var(--sub);mix-blend-mode:normal}
 .fu .fuhero{margin-top:22px}
 .fu .ful{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;min-width:0;flex-wrap:wrap}
 .fu .fubig{font-size:56px;line-height:60px;font-weight:700;letter-spacing:-.03em;color:var(--accent)}
@@ -2481,7 +2482,7 @@ html.td-on body:has(.p30[data-p30="switch"]) .toast{opacity:0;pointer-events:non
 .fubar b{position:absolute;top:-3px;width:2px;height:20px;margin-left:-1px;border-radius:1px;background:var(--accent)}
 .fu .fup{margin-top:26px}
 .fu .fusec{margin-top:34px;padding-bottom:8px;font-size:15px;line-height:20px;font-weight:600;color:var(--onf)}
-.furow{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;column-gap:10px;width:100%;min-height:56px;padding:8px 0;border-top:.5px solid var(--line);text-align:left}
+.furow{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;column-gap:10px;width:100%;min-height:56px;padding:8px 0;border-top:.5px solid var(--line);text-align:left}
 .furow .fut{font-size:15px;line-height:20px;color:var(--sub);white-space:nowrap}
 .furow .fun{font-size:17px;line-height:22px;font-weight:500;color:var(--ink);min-width:0;overflow-wrap:anywhere}
 .furow .fun em{font-style:normal;font-size:13px;font-weight:500;color:var(--sub);margin-left:8px;white-space:nowrap}
@@ -2625,7 +2626,7 @@ html.td-on body:has(.p30[data-p30="switch"]) .toast{opacity:0;pointer-events:non
 
 <script>
 "use strict";
-var VERSION="v29.6";
+var VERSION="v29.7";
 var I={
   play:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 5l12 7-12 7V5Z" fill="currentColor"/></svg>',
   chevD:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -11260,12 +11261,15 @@ function rowP(it,m){return m.gone?0:(+it.p||0)*m.ate*m.size;}
 function model(){var st=F.st;if(!st||typeof st!=="object")return null;
   var same=!st.date||st.date===dayKey(),td=same&&st.today?st.today:{},items=Array.isArray(td.items)?td.items:[];
   var tot=td.totals||{},k=+tot.kcal||0,p=+tot.p||0;
-  var rows=items.map(function(it){var m=mark(it.key),rk=rowK(it,m),rp=rowP(it,m);k+=rk-(+it.kcal||0);p+=rp-(+it.p||0);return {it:it,m:m,k:rk,p:rp};});
+  var rows=items.map(function(it,i){var m=mark(it.key),rk=rowK(it,m),rp=rowP(it,m);k+=rk-(+it.kcal||0);p+=rp-(+it.p||0);return {it:it,m:m,k:rk,p:rp,i:i,t:mins(it.time)};});
+  rows.sort(function(a,b){return b.t-a.t||a.i-b.i;});
   return {st:st,rows:rows,k:Math.max(0,k),p:Math.max(0,p),T:st.targets||{}};}
 function bar(v,t,edge){var max=t*1.3,w=Math.min(100,Math.max(0,v/max*100)),bg="";
   if(edge&&edge<t){var e=(edge/max*100).toFixed(1);bg=' style="background:linear-gradient(90deg,var(--line-2) 0 '+e+'%,var(--surface-2) '+e+'% 100%)"';}
   return '<div class="fubar"'+bg+' role="img" aria-label="'+fmt(v)+' of '+fmt(t)+'"><i style="width:'+w.toFixed(1)+'%"></i><b style="left:'+(100/1.3).toFixed(1)+'%"></b></div>';}
-function clock(t){return String(t||"").replace(/^0(\d)/,"$1");}
+function mins(t){var m=/^(\d{1,2}):(\d{2})/.exec(String(t||""));return m?(+m[1])*60+(+m[2]):-1;}
+function clock(t){var m=/^(\d{1,2}):(\d{2})/.exec(String(t||""));if(!m)return String(t||"");var hh=+m[1],ap=hh>=12?"PM":"AM";hh=hh%12||12;return hh+":"+m[2]+" "+ap;}
+function mealWord(f){var m=/breakfast|lunch|dinner|snack/i.exec(String(f||""));return m?m[0].charAt(0).toUpperCase()+m[0].slice(1).toLowerCase():"Dinner";}
 function rowHTML(r,i){var it=r.it,m=r.m,ask=it.q&&m.ans==null&&!m.gone,ed=!m.gone&&(m.ate!==1||m.size!==1||m.adds.length||m.note);
   return '<button class="furow'+(m.gone?' gone':'')+'" data-fk="'+i+'" onclick="fuelOpen('+i+')"><span class="fut num">'+h(clock(it.time))+'</span>'+
     '<span class="fun">'+h(it.item)+(ask?'<i class="fudot" role="img" aria-label="Question"></i>':'')+(ed?'<em>edited</em>':'')+'</span>'+
@@ -11280,8 +11284,9 @@ function render(){var v=document.getElementById("v-fuel");if(!v)return;var M=mod
     o+='<div class="fuhero fup"><div class="ful"><span class="fumid num" id="fuprot">'+fmt(M.p)+' g</span><span class="fucap num">'+(P?'protein of '+fmt(P):'protein')+'</span></div>'+(P?bar(M.p,P):'')+'</div>';}
   o+='<div class="fusec">Today</div><div class="fulog" id="fulog">'+(F.rows.length?F.rows.map(rowHTML).join(""):'<div class="fuempty">Nothing logged yet</div>')+'</div>';
   if(M){var sg=M.st.suggestion;
-    if(sg&&sg.text){var lab=String(sg["for"]||"Dinner");lab=lab.charAt(0).toUpperCase()+lab.slice(1);
-      o+='<div class="fusec">'+h(lab)+'</div><div class="furow fus2" id="fusug"><span class="fun">'+h(sg.text)+'</span><span class="fuk num">'+(sg.kcal!=null?fmt(sg.kcal):'')+(sg.p!=null?'<small>'+fmt(sg.p)+' g</small>':'')+'</span></div>';}
+    var sgt=sg&&typeof sg.text==="string"?sg.text.replace(/\b\d{4}-\d{2}-\d{2}\b/g,"").replace(/^[\s,:\u00b7-]+|[\s,:\u00b7-]+$/g,""):"";
+    if(sgt){var lab=mealWord(sg["for"]);
+      o+='<div class="fusec">'+h(lab)+'</div><div class="furow fus2" id="fusug"><span class="fun">'+h(sgt)+'</span><span class="fuk num">'+(sg.kcal!=null?fmt(sg.kcal):'')+(sg.p!=null?'<small>'+fmt(sg.p)+' g</small>':'')+'</span></div>';}
     var wk=M.st.week||{},wt=M.st.weight||{},kv="";
     if(wk.avg_kcal!=null)kv+='<div class="fukv" id="fuavg"><span>Average</span><b class="num">'+fmt(wk.avg_kcal)+'</b></div>';
     if(wt.trend!=null){var r=wt.rate_lb_wk;kv+='<div class="fukv" id="fuwt"><span>Weight</span><b class="num">'+(+wt.trend).toFixed(1)+' lb'+
