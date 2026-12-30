@@ -2627,7 +2627,7 @@ html.td-on body:has(.p30[data-p30="switch"]) .toast{opacity:0;pointer-events:non
 
 <script>
 "use strict";
-var VERSION="v29.9";
+var VERSION="v30.0";
 var I={
   play:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 5l12 7-12 7V5Z" fill="currentColor"/></svg>',
   chevD:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -5643,7 +5643,7 @@ function r17Soft(){if(!P30.length)refreshCurrent();}
 function weighSheet(dateK){p30Open("weigh",dateK||TODAY);}
 function editWeigh(date){p30Open("weigh",date);}
 P30_R.log=function(){return p30Top("Log","Cardio")+r17Grid([{n:"Workout",ic:R17_IC.db,tap:"p30Open('lworkout')"},{n:"Run",ic:R17_IC.run,tap:"p30Open('lrun')"},
-  {n:"Walk",ic:R17_IC.walk,tap:"p30Open('lwalk')"},{n:"Steps",ic:R17_IC.steps,tap:"pedoSheet()"},{n:"Weigh-in",ic:R17_IC.scale,tap:"weighSheet()"}],2,"r17log");};
+  {n:"Walk",ic:R17_IC.walk,tap:"p30Open('lwalk')"},{n:"Steps",ic:R17_IC.steps,tap:"pedoSheet()"},{n:"Weigh-in",ic:R17_IC.scale,tap:"weighSheet()"},{n:"Neck and shoulder",ic:R17_IC.stretch,tap:"reliefSheet()"}],2,"r17log");};
 function r17Last(kind){var o=null;(S.sessions||[]).forEach(function(s){if(!s||s.date>TODAY)return;var m=kind==="run"?s.type==="run":(s.type==="activity"&&/walk/i.test(s.activity||""));
   if(m&&(!o||s.date>=o.date))o=s;});return o;}
 function r17SMarks(kind){var m={};(S.sessions||[]).forEach(function(s){if(!s)return;var k=kind==="run"?s.type==="run":kind==="walk"?(s.type==="activity"&&/walk/i.test(s.activity||"")):s.type==="activity";if(k)m[s.date]=1;});return m;}
@@ -5725,7 +5725,7 @@ P30_R["switch"]=function(){var H=(typeof TD28!=="undefined"&&TD28.hero)||{},r=H.
   return p30Top(now?"Switch":"Train anyway","Today")+
     r17H("Strength")+r17Rows(sR)+r17Grid(R.fb.concat(R.kb).concat([R.own]),3)+
     r17H("Cardio")+r17Rows(cR)+r17Grid([{n:"Run",ic:R17_IC.run,tap:"p30Open('lrun')"},{n:"Walk",ic:R17_IC.walk,tap:"p30Open('lwalk')"}],2)+
-    r17H("Rest and recovery")+(rest.length?r17Grid(rest,2):'')+(mv.length?r17Grid(mv,3,"r17mv"):'')+
+    r17H("Rest and recovery")+reliefSwitchRow()+(rest.length?r17Grid(rest,2):'')+(mv.length?r17Grid(mv,3,"r17mv"):'')+
     (moved?'<div class="c30acts r16acts">'+c30Cap("Reset this week","tdResetWeek()","ton")+'</div>':'');};
 function tdSwitchSheet(){p30Open("switch");}
 var R17_HUE={mobility:168,morning:168,recovery:228,"onnit-cooldown":228,pilates:276,yoga:262,"onnit-yoga":262,meditation:250,"onnit-decomp":250,warmup:188,"onnit-warmup":188,runwarm:188,
@@ -8979,6 +8979,7 @@ function soreClipHTML(act,inline){
         '<div class="oc">Stop at any sharp pain.</div></span></button>';
     }
   });
+  if(!inline)out=reliefSoreRow(act)+out;
   if(!out)return "";
   return inline?out:('<div class="ssub" style="margin-top:14px">While it settles</div>'+out);
 }
@@ -11217,6 +11218,59 @@ var r20PastV294=pastItems;pastItems=function(kind){var items=r20PastV294(kind);i
       x.head=t.mi>0?t.mi.toFixed(2)+" mi":Math.round(t.sec/60)+" min";
       x.sub=n+" "+r20Label(kd,n).toLowerCase()+(t.mi>0&&t.sec?" · "+Math.round(t.sec/60)+" min":"");});
     return out;}catch(e){return items;}};
+
+var RELIEF=[
+  {s:"chintucks",d:"10 slow \u00b7 slide back and pause"},
+  {s:"shoulderroll",n:"Shoulder rolls back",d:"10 slow \u00b7 up, back, down"},
+  {s:"eartoshoulder",n:"Ear toward shoulder",d:"Pause 20 to 30 s a side, no pull"},
+  {s:"doorwaychest",n:"Doorway chest stretch",d:"2 x 30 s \u00b7 gentle, not forced"}];
+var RELIEF_T={};
+function reliefName(m){var a=m.n?null:anchorBySlug(m.s);return m.n||(a&&a.n)||m.s;}
+function reliefOn(k){return (S.sessions||[]).filter(function(s){return s&&s.type==="relief"&&s.date===k;});}
+function reliefClock(ms){var d=new Date(+ms||0);return isNaN(d)?"":d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});}
+function reliefSheet(){var done=reliefOn(TODAY),last=done[done.length-1];
+  var rows=RELIEF.map(function(m,i){var on=!!RELIEF_T[m.s];
+    return '<button class="opt sorepick'+(on?" sel":"")+'" onclick="reliefTick('+i+')" aria-pressed="'+on+'" data-relief="'+m.s+'">'+
+      '<span class="oi">'+(on?I.check:"")+'</span><span><div class="on2">'+esc(reliefName(m))+'</div><div class="oc">'+esc(m.d)+'</div></span></button>';}).join("");
+  openSheet('<div class="grab"></div><h3>Neck and shoulder relief</h3>'+
+    '<div class="ssub">About 5 minutes, any time</div>'+
+    '<div class="ssub">Stop at any sharp pain</div>'+rows+
+    (last&&last.loggedAt?'<div class="ssub">Done today at '+esc(reliefClock(last.loggedAt))+'</div>':'')+
+    '<button class="sheet-cta" id="reliefdone" onclick="reliefDone()">Done</button>'+
+    '<button class="sheet-cta ghost" onclick="closeSheet()">Close</button>');}
+function reliefTick(i){var m=RELIEF[i];if(!m)return;RELIEF_T[m.s]=!RELIEF_T[m.s];try{haptic();}catch(e){}reliefSheet();}
+function reliefDone(){var mv=RELIEF.filter(function(m){return RELIEF_T[m.s];}).map(function(m){return m.s;});
+  if(!mv.length)mv=RELIEF.map(function(m){return m.s;});
+  var now=Date.now(),id=TODAY+"-relief-"+now;
+  S.sessions.push({id:id,date:TODAY,type:"relief",routine:"neck",activity:"Neck and shoulder relief",moves:mv,loggedAt:now,notes:""});
+  try{r17Sort();}catch(e){}
+  RELIEF_T={};save();closeSheet();
+  try{if(P30.length)p30CloseAll();}catch(e){}
+  try{refreshCurrent();}catch(e){}
+  toast("Neck and shoulder relief logged",function(){reliefDrop(id);});}
+function reliefDrop(id){var i,at=-1;for(i=0;i<S.sessions.length;i++)if(S.sessions[i].id===id){at=i;break;}
+  if(at<0)return false;S.sessions.splice(at,1);tomb(id);save();return true;}
+function reliefDelete(id){if(!reliefDrop(id))return;p30Back();try{refreshCurrent();}catch(e){}toast("Removed",null);}
+function reliefSwitchRow(){return r17Rows([{ic:R17_IC.stretch,n:"Neck and shoulder relief",s:reliefOn(TODAY).length?"Done today":"5 min",tap:"reliefSheet()"}]);}
+function reliefSoreRow(act){if(!act||(act.indexOf("neck")<0&&act.indexOf("shoulder")<0))return "";
+  return '<button class="opt" onclick="reliefSheet()" data-relief="sore"><span class="oi">'+I.spark+'</span>'+
+    '<span><div class="on2">Neck and shoulder relief</div><div class="oc">4 moves \u00b7 about 5 min</div></span></button>';}
+var reliefWeekV300=td28Week;td28Week=function(){var rows=reliefWeekV300(),ks=[];try{ks=planWeekKeys();}catch(e){return rows;}
+  var add=[];ks.forEach(function(k,di){if(k>TODAY)return;reliefOn(k).forEach(function(s){
+    add.push({k:k,di:di,kind:"relief",extra:1,name:"Neck and shoulder",done:true,sess:s,st:"done"});});});
+  if(!add.length)return rows;
+  var has={};add.forEach(function(r){has[r.k]=1;});
+  rows=rows.filter(function(r){return !(r.kind==="open"&&has[r.k]);}).concat(add);
+  rows.forEach(function(r,i){r._ri=i;});rows.sort(function(a,b){return a.k<b.k?-1:a.k>b.k?1:a._ri-b._ri;});return rows;};
+var reliefRightV300=td28RowRight;td28RowRight=function(r){
+  if(r&&r.kind==="relief"){var n=((r.sess&&r.sess.moves)||[]).length;return '<span class="r">'+(n?n+(n===1?' move':' moves'):'')+'</span>';}
+  return reliefRightV300(r);};
+var reliefSessV300=P30_R.session;P30_R.session=function(id){var s=(S.sessions||[]).filter(function(x){return x&&x.id===id;})[0];
+  if(!s||s.type!=="relief")return reliefSessV300(id);
+  var mv=(s.moves||[]).map(function(k){var m=RELIEF.filter(function(x){return x.s===k;})[0];return m?c30Row({n:p30E(reliefName(m))}):"";}).join("");
+  return p30Top("Neck and shoulder",c30Long(s.date))+'<div class="thero c30hero">'+c30Tri([[String((s.moves||[]).length),"Moves"]])+'</div>'+
+    (mv?'<div class="tgl tsec s29card c30list">'+mv+'</div>':'')+
+    '<div class="c30acts">'+c30Cap("Delete","reliefDelete('"+p30E(id)+"')","txt dang")+'</div>';};
 
 </script>
 <script>
